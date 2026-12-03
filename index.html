@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Artisan's Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, earned, outdoorsy — a field journal you tick off by hand.
+   IDEA: a skill tree card stack, one branch per craft, levels linked by arrows.
+   PICTURE: the moon-over-mountains crest above the tracker itself.
+   COLOUR and TYPE: forest-night greens; slate blue, sage and copper per craft; cream titles. Roboto Condensed + Roboto.
+   LAYOUT: one column on phones as in the mockup, three branch columns side by side on desktop. */
+:root{color-scheme:dark;--bg:#191c1a;--card:#22302a;--node:#2a3a31;--node-off:#243029;--line:#4c5d50;--ink:#e9dcc2;--muted:#b9ad95;--photo:#8ea8b6;--art:#a3b98a;--jewel:#c99a72}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(12px,3vw,32px)}
+h1,h2,h3{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:700;margin:0;line-height:1.1}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,label:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+
+.hero{background:linear-gradient(#2a3d33,#22302a 70%);border-radius:22px;padding:28px clamp(20px,5vw,48px) 30px;text-align:center}
+.crest{width:min(320px,80%);height:auto;display:block;margin:0 auto 18px}
+h1{font-size:clamp(36px,6vw,52px);text-wrap:balance}
+.motto{color:var(--muted);letter-spacing:.06em;font-size:clamp(14px,2vw,17px);margin:14px 0 4px}
+.tag{color:var(--muted);font-size:14px;margin:0;opacity:.8}
+.stats{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin:24px auto 0;padding-top:22px;max-width:760px;text-align:left}
+.stats div:last-child{text-align:right}
+.stats small{display:block;color:var(--muted);font-size:clamp(14px,2vw,17px)}
+.stats strong{font:700 clamp(28px,5vw,40px)/1.2 "Roboto Condensed",sans-serif;white-space:nowrap}
+.bar{height:10px;background:#3d4f43;border-radius:9px;overflow:hidden;max-width:760px;margin:14px auto 0}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:9px;transition:width .35s ease}
+
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0}
+nav button{background:none;border:0;border-radius:99px;padding:10px 22px;min-height:44px;color:var(--muted);font-size:17px}
+nav button[aria-pressed=true]{background:#2d302e;color:var(--ink);font-weight:500}
+nav button:hover{color:var(--ink)}
+
+.trees{display:grid;gap:18px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));align-items:start}
+.branch{background:var(--card);border-radius:20px;padding:20px 16px 18px;--a:var(--photo)}
+.bhead{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
+.bhead svg{width:38px;height:38px;color:var(--a);flex:none}
+.bhead h2{color:var(--a);font-size:30px}
+.bhead small{color:var(--muted);font-size:16px}
+.bhead .xp{margin-left:auto;color:var(--a);font:700 22px "Roboto Condensed",sans-serif;white-space:nowrap}
+.node{border:1.5px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:16px;padding:16px;background:var(--node)}
+.node.locked{background:var(--node-off);border-color:#3c4a40}
+.node.done{border-color:var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 18%,transparent)}
+.ntop{display:flex;gap:14px;align-items:center}
+.badge{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--a);display:grid;place-items:center;flex:none;color:var(--a)}
+.badge svg{width:26px;height:26px}
+.locked .badge{border-color:#6c7a6d;color:#8f9b8f}
+.done .badge{background:color-mix(in srgb,var(--a) 22%,transparent)}
+.lvl{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.node h3{font-size:22px}
+.cnt{margin-left:auto;align-self:flex-start;color:var(--a);font-size:17px;padding-top:12px;white-space:nowrap}
+.locked .cnt{color:var(--muted)}
+.node p{margin:12px 0 12px;font-size:16px}
+.locked p{color:#c9bfa9}
+.ticks{display:grid;grid-template-columns:repeat(10,minmax(0,38px));gap:6px}
+.tick{width:100%;aspect-ratio:1;border-radius:7px;border:1.5px solid var(--a);background:#1d2721;padding:0;display:grid;place-items:center;transition:background .15s}
+.tick svg{width:20px;height:20px;color:#1d2721}
+.tick.on{background:var(--a)}
+.tick:hover:not(:disabled){background:color-mix(in srgb,var(--a) 35%,#1d2721)}
+.tick.on:hover:not(:disabled){background:var(--a);filter:brightness(1.1)}
+.tick:disabled{border-color:#56635a;cursor:not-allowed}
+.status{margin-top:12px;color:var(--a);font-size:15px}
+.locked .status{color:var(--muted)}
+.arrow{display:block;margin:6px auto;width:22px;height:34px;color:#6e7c70}
+.arrow.open{color:var(--a)}
+
+.section{margin-top:40px}
+.section>h2{font-size:28px;margin-bottom:14px}
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:18px;border:1.5px solid transparent}
+.card.on{border-color:var(--ink)}
+.card small{color:var(--muted);font-size:14px}
+.card h3{font-size:21px;margin:6px 0}
+.card p{margin:0 0 8px}
+.rules p{max-width:70ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 10px}
+.btn{background:#2a3a31;border:1px solid var(--line);border-radius:10px;padding:10px 18px;min-height:44px}
+.btn:hover{background:#34473b}
+.btn.danger{border-color:#7a5a4a}
+#install{display:none}
+footer{color:var(--muted);font-size:14px;padding:8px 0 30px}
+
+dialog{background:#22302a;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(520px,92vw)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:22px;margin-bottom:8px}
+dialog textarea{width:100%;min-height:150px;background:#18201b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+
+@media(max-width:1000px){.trees{grid-template-columns:minmax(0,1fr)}.branch{max-width:720px;margin-inline:auto;width:100%}}
+@media(max-width:600px){.bhead h2{font-size:26px}.ticks{gap:5px}.node h3{font-size:20px}.badge{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff}nav,.tools,footer{display:none}main{padding:0}.trees{--cols:3;gap:8px}.branch,.hero,.card{print-color-adjust:exact;-webkit-print-color-adjust:exact}.node{break-inside:avoid}.section{break-before:page}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <svg class="crest" viewBox="0 0 340 230" aria-hidden="true">
+      <circle cx="170" cy="105" r="78" fill="none" stroke="#c9b48e" stroke-width="1.2"/>
+      <circle cx="170" cy="105" r="71" fill="none" stroke="#c9b48e" stroke-width=".5" opacity=".7"/>
+      <path d="M135 22 A18 18 0 1 0 158 46 A15 15 0 0 1 135 22Z" fill="#d6c39d"/>
+      <path d="M58 172 L127 82 L162 128 L205 62 L285 172Z" fill="#33503f" stroke="#d6c39d" stroke-width="1.6" stroke-linejoin="round"/>
+      <g id="contours" fill="none" stroke="#a7bb9b" stroke-width=".8" opacity=".85"></g>
+      <g stroke="#c9b48e" stroke-width="1.2" fill="none">
+        <path d="M78 22h8m-4-4v8M214 18h8m-4-4v8M240 52h8m-4-4v8M100 60h8m-4-4v8M262 96h8m-4-4v8M68 104h8m-4-4v8" stroke-width=".9"/>
+      </g>
+      <g stroke="#8fa9b8" fill="none" stroke-width="1.1">
+        <path d="M60 188 Q170 196 280 188"/><path d="M82 198 Q170 206 258 198"/><path d="M110 208 Q170 214 230 208"/>
+      </g>
+    </svg>
+    <h1>The Artisan's Path</h1>
+    <p class="motto">EXPLORE · INTERPRET · FORGE</p>
+    <p class="tag">Found in nature. Reimagined by hand.</p>
+    <div class="stats">
+      <div><small>Total experience</small><strong id="xp">0 / 0 XP</strong></div>
+      <div><small>Mastered skills</small><strong id="mastered">0 / 18</strong></div>
+    </div>
+    <div class="bar"><i id="overall"></i></div>
+  </header>
+
+  <nav id="filters" aria-label="Filter disciplines"></nav>
+  <div class="trees" id="trees"></div>
+
+  <section class="section">
+    <h2>Cross-branch unlocks</h2>
+    <div class="ach" id="achievements"></div>
+  </section>
+
+  <section class="section rules">
+    <h2>Rules of progression</h2>
+    <p>One tick = one meaningful completed output. Quality means satisfaction with your execution, not perfection. Unlocks can guide equipment purchases. Skills do not expire. Gates are suggested progression, not prohibitions against experimentation.</p>
+    <p><em>This is a skill tree, not a deadline.</em></p>
+  </section>
+
+  <div class="tools">
+    <button class="btn" id="export">Export progress</button>
+    <button class="btn" id="copy">Copy backup</button>
+    <button class="btn" id="import">Import progress</button>
+    <button class="btn" id="print">Print / Save PDF</button>
+    <button class="btn" id="install">Install as desktop app</button>
+    <button class="btn danger" id="reset">Reset progress</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <footer id="notice" role="status">Progress is saved on this device.</footer>
+</main>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgText"></p>
+  <textarea id="dlgArea" hidden></textarea>
+  <div class="row"><button class="btn" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">OK</button></div>
+</dialog>
+
+<script>
+{
+const I={
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  feather:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-7 0-12 4-13 11l-1 5"/><path d="M20 4c0 7-4 12-11 12H7"/><path d="M15 9l-6 6"/></svg>',
+  gem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 9 12 20l2.5-11M7 4l2.5 5L12 4l2.5 5L17 4"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  arrow:'<svg class="arrow ARROWCLS" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M11 2v28M4 23l7 8 7-8"/></svg>'
+};
+const branches=[
+ {name:'Photography',short:'Photo',sub:'The Explorer',icon:'camera',color:'var(--photo)',levels:[['The Observer',10,'Capture 10 intentional compositions using your Canon.'],['The Lightkeeper',10,'Edit 10 unique RAW photographs.'],['The Storyteller',5,'Produce 5 portfolio-quality photographs.'],['The Printmaker',3,'Produce 3 physical prints with satisfactory colour and detail.'],['The Night Wanderer',5,'Produce 5 successful night or astrophotography images.'],['Master Explorer',3,'Curate 3 cohesive photographic collections.']]},
+ {name:'Art',short:'Art',sub:'The Interpreter',icon:'feather',color:'var(--art)',levels:[['The Lineweaver',10,'Create 10 unique, quality ink drawings inspired by photographs.'],['The Colourist',10,'Complete 10 watercolour or coloured ink studies.'],['The Alchemist',5,'Create 5 finished mixed-media pieces.'],['The Block Carver',5,'Create 5 relief-printing designs using carving or laser engraving.'],['The Edition Maker',3,'Produce 3 consistent, high-quality print editions.'],['Master Interpreter',3,'Develop 3 cohesive artistic collections.']]},
+ {name:'Jewelry',short:'Jewelry',sub:'The Metalsmith',icon:'gem',color:'var(--jewel)',levels:[['The Copper Apprentice',5,'Complete 5 copper cutting, filing and finishing exercises.'],['The Texture Weaver',10,'Create 10 distinct hammered, punched or stippled designs.'],['The Shaper',5,'Complete 5 wearable pendants or cuffs.'],['The Chaser',5,'Create 5 intentional chased or relief designs.'],['The Metal Artist',5,'Complete 5 pieces using advanced engraving, patina or mixed materials.'],['Master Metalsmith',3,'Develop 3 cohesive jewelry collections.']]}
+];
+const KEY='wandering-grain-path-v1',$=id=>document.getElementById(id);
+const TOTAL_SKILLS=branches.reduce((s,b)=>s+b.levels.length,0);
+let progress={},updatedAt=0,active='All',cloud=null,writing=false,queued=false;
+
+function clean(obj){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Invalid progress');
+  const out={};
+  for(const b of branches)b.levels.forEach((l,i)=>{const v=obj[b.name+i]??0;if(!Number.isInteger(v)||v<0||v>l[1])throw Error('Invalid tick count');out[b.name+i]=v});
+  return out;
+}
+function consistent(p){for(const b of branches)b.levels.forEach((l,i)=>{if(p[b.name+i]>0&&b.levels.slice(0,i).some((prev,k)=>p[b.name+k]!==prev[1]))throw Error('Inconsistent unlock sequence')})}
+const count=(b,i)=>progress[b.name+i]||0,done=(b,i)=>count(b,i)===b.levels[i][1],open=(b,i)=>b.levels.slice(0,i).every((_,j)=>done(b,j));
+const note=t=>{$('notice').textContent=t};
+
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(raw.progress){progress=clean(raw.progress);updatedAt=+raw.updatedAt||0}else progress=clean(raw)}catch(e){progress={};note('Saved progress could not be loaded. Import a backup if you have one.')}
+
+function save(){
+  updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify({progress,updatedAt}));note(cloud?'Saved to this device and your Claude account.':'Saved on this device. Export a backup for safekeeping.')}
+  catch(e){note('Local storage unavailable. Export your progress before closing.')}
+  pushCloud();
+}
+async function pushCloud(){
+  if(!cloud)return;
+  if(writing){queued=true;return}
+  writing=true;
+  try{await cloud.set({progress,updatedAt})}catch(e){note('Saved on this device; cloud sync failed ('+e.code+').')}
+  writing=false;
+  if(queued){queued=false;pushCloud()}
+}
+
+function render(){
+  let total=0,xp=0,mastered=0;
+  for(const b of branches)b.levels.forEach((l,i)=>{total+=l[1];xp+=count(b,i);mastered+=+done(b,i)});
+  $('xp').textContent=`${xp} / ${total} XP`;
+  $('mastered').textContent=`${mastered} / ${TOTAL_SKILLS}`;
+  $('overall').style.width=(xp/total*100)+'%';
+  $('filters').innerHTML=['All',...branches.map(b=>b.name)].map(n=>`<button data-filter="${n}" aria-pressed="${active===n}">${n==='All'?'All':branches.find(b=>b.name===n).short}</button>`).join('');
+  const shown=branches.filter(b=>active==='All'||active===b.name);
+  $('trees').style.setProperty('--cols',shown.length);
+  $('trees').innerHTML=shown.map(b=>{
+    const got=b.levels.reduce((s,_,i)=>s+count(b,i),0),cap=b.levels.reduce((s,l)=>s+l[1],0);
+    return `<article class="branch" style="--a:${b.color}">
+      <div class="bhead">${I[b.icon]}<div><h2>${b.name}</h2><small>${b.sub}</small></div><span class="xp">${got} / ${cap} XP</span></div>
+      ${b.levels.map((l,i)=>{
+        const d=done(b,i),o=open(b,i),c=count(b,i);
+        return `${i?I.arrow.replace('ARROWCLS',o?'open':''):''}
+        <div class="node ${d?'done':''} ${o?'':'locked'}">
+          <div class="ntop"><span class="badge">${o?I[b.icon]:I.lock}</span><div><div class="lvl">LEVEL ${i+1}</div><h3>${l[0]}</h3></div><span class="cnt">${c}/${l[1]}</span></div>
+          <p>${l[2]}</p>
+          <div class="ticks">${Array.from({length:l[1]},(_,j)=>`<button class="tick ${c>j?'on':''}" data-branch="${b.name}" data-level="${i}" data-tick="${j+1}" aria-label="${l[0]}: mark ${j+1} complete" aria-pressed="${c>j}" ${o?'':'disabled'}>${c>j?I.check:''}</button>`).join('')}</div>
+          <div class="status">${d?'Mastered'+(i<b.levels.length-1?' · Next level unlocked':' · Branch complete'):o?'Available to develop':'Locked · Complete '+b.levels[i-1][0]}</div>
+        </div>`}).join('')}
+    </article>`}).join('');
+  const [p,a,j]=branches;
+  const ach=[
+    ['The Landscape Interpreter','Photography + Art','Transform an original photograph into a finished mixed-media artwork.','The Lightkeeper + The Colourist',done(p,1)&&done(a,1)],
+    ['The Metal Illustrator','Art + Jewelry','Translate original linework or stippled drawings into copper designs.','The Lineweaver + The Texture Weaver',done(a,0)&&done(j,1)],
+    ['The Earthsmith','Photography + Jewelry','Create wearable jewelry inspired by an original exploration photograph.','The Storyteller + The Shaper',done(p,2)&&done(j,2)],
+    ['The Wandering Artisan','All three disciplines','Create a unified collection of photography, artwork and jewelry inspired by an exploration.','All three master-level skills',branches.every(b=>done(b,b.levels.length-1))]
+  ];
+  $('achievements').innerHTML=ach.map(x=>`<article class="card ${x[4]?'on':''}"><small>${x[4]?'✦ Unlocked':'Locked'} · ${x[1]}</small><h3>${x[0]}</h3><p>${x[2]}</p><small>Requires: ${x[3]}</small></article>`).join('');
+}
+
+// In-page dialog (alert/confirm are blocked in some hosts)
+function ask(title,text,{ok='OK',cancel='Cancel',area=null,readonly=false}={}){
+  return new Promise(res=>{
+    const d=$('dlg');$('dlgTitle').textContent=title;$('dlgText').textContent=text;
+    const ta=$('dlgArea');ta.hidden=area===null;ta.value=area||'';ta.readOnly=readonly;
+    $('dlgYes').textContent=ok;$('dlgNo').textContent=cancel;$('dlgNo').hidden=!cancel;
+    const finish=v=>{d.close();$('dlgYes').onclick=$('dlgNo').onclick=d.oncancel=null;res(v)};
+    $('dlgYes').onclick=()=>finish(area===null?true:ta.value);
+    $('dlgNo').onclick=()=>finish(false);
+    d.oncancel=e=>{e.preventDefault();finish(false)};
+    d.showModal();(area===null?$('dlgYes'):ta).focus();
+  });
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.filter){active=b.dataset.filter;render();return}
+  if(!b.dataset.branch)return;
+  const br=branches.find(x=>x.name===b.dataset.branch),i=+b.dataset.level,n=+b.dataset.tick;
+  if(!open(br,i))return;
+  const next=count(br,i)===n?n-1:n;
+  if(next<br.levels[i][1]&&br.levels.slice(i+1).some((_,k)=>count(br,i+k+1)>0)){
+    if(!await ask('Clear later levels?','Reducing this skill will clear progress in later levels of this branch.',{ok:'Continue'}))return;
+    for(let k=i+1;k<br.levels.length;k++)progress[br.name+k]=0;
+  }
+  progress[br.name+i]=next;save();render();
+});
+
+const backup=()=>JSON.stringify({version:1,progress},null,2);
+let downloads=null;
+$('export').onclick=async()=>{
+  const name='artisans-path-progress.json';
+  if(downloads){try{await downloads.save({filename:name,data:backup()});note('Backup saved.');return}catch(e){note('Download was not saved.');return}}
+  try{const url=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){}
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(backup());note('Backup copied to the clipboard.')}
+  catch(e){ask('Your backup','Copy this text and keep it somewhere safe.',{area:backup(),readonly:true,ok:'Done',cancel:''})}
+};
+async function applyImport(text){
+  try{
+    const data=JSON.parse(text);if(data.version!==1)throw Error('Unsupported backup version');
+    const next=clean(data.progress);consistent(next);
+    if(await ask('Replace progress?','Replace your current progress with this backup?',{ok:'Replace'})){progress=next;save();render()}
+  }catch(err){ask('Could not import',err.message,{ok:'OK',cancel:''})}
+}
+$('import').onclick=async()=>{
+  const v=await ask('Import progress','Paste a backup below, or choose a file.',{area:'',ok:'Import',cancel:'Choose file…'});
+  if(v===false){$('file').click();return}
+  if(v.trim())applyImport(v);
+};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)applyImport(await f.text());e.target.value=''};
+$('reset').onclick=async()=>{if(await ask('Reset all progress?','Export a backup first if you might want it back.',{ok:'Reset'})){progress={};save();render()}};
+$('print').onclick=()=>{active='All';render();window.print()};
+
+$('contours').innerHTML=Array.from({length:9},(_,i)=>`<path d="M${66+i*6} ${168-i*7} Q${105+i*2} ${140-i*5} 127 ${88+i*7} Q${140+i*2} ${150-i*3} ${160+i*3} ${168-i*5}"/>`).join('')+Array.from({length:10},(_,i)=>`<path d="M${165+i*4} ${168-i*6} Q${192+i*2} ${128-i*3} 205 ${68+i*8} Q${228-i} ${120+i*3} ${278-i*6} ${168-i*3}"/>`).join('');
+render();
+
+// Optional features when hosted as a Claude artifact
+if(window.claude?.use){
+  $('print').hidden=true;
+  claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+  claude.use('desktop').then(async d=>{
+    if(!d||d.fs)return;
+    const st=await d.install?.state?.();
+    if(st==='available'){$('install').style.display='inline-block';$('install').onclick=()=>d.install.request()}
+  }).catch(()=>{});
+  (async()=>{
+    try{
+      const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+      const uid=user&&await user.id();
+      if(!db||!uid)return;
+      const ref=db.doc('data/users/'+uid+'/progress');
+      let first=true;
+      const timer=setTimeout(()=>{if(first)note('Saved on this device. Cloud sync is not reachable yet.')},10000);
+      ref.onSnapshot(snap=>{
+        if(!snap.metadata.fromCache){clearTimeout(timer)}
+        const body=snap.exists?snap.data():null;
+        if(first&&!snap.metadata.fromCache){
+          first=false;cloud=ref;
+          if(!body||!(+body.updatedAt>=updatedAt)){if(updatedAt)pushCloud();note('Synced with your Claude account.');return}
+        }
+        if(!body||snap.metadata.hasPendingWrites||+body.updatedAt<=updatedAt)return;
+        try{progress=clean(body.progress);updatedAt=+body.updatedAt;localStorage.setItem(KEY,JSON.stringify({progress,updatedAt}))}catch(e){}
+        render();note('Synced with your Claude account.');
+      },err=>{clearTimeout(timer);cloud=null;note('Saved on this device only (cloud sync unavailable).')});
+    }catch(e){}
+  })();
+}
+}
+</script>
+</body>
+</html>
