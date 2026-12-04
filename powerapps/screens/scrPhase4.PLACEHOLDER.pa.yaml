@@ -1,0 +1,40 @@
+# =====================================================================
+# Mission Ready – scrPhase4 PLACEHOLDER (replaced in Sprint 3)
+# Create a blank screen named scrPhase4, select it, Ctrl+V.
+# It exists now so the stepper and Home "Open" formulas have a target.
+# =====================================================================
+- conP4Ph:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      LayoutGap: =12
+    Children:
+      - lblP4PhText:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Phase 4 · " & LookUp(gblPhases, Num = 4, Name) & " is coming in Sprint 3."
+            Font: =gblFont
+            Size: =14
+            Color: =gblColorMuted
+            Align: =Align.Center
+            FillPortions: =0
+            Width: =320
+            Height: =60
+      - btnP4PhBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="‹ Back"
+            OnSelect: =Back()
+            Font: =gblFont
+            Fill: =gblColorPrimary
+            Color: =gblColorSurface
+            FillPortions: =0
+            Width: =120
+            Height: =40

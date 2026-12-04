@@ -1,0 +1,711 @@
+# =====================================================================
+# Mission Ready – scrPhase1 (Define & Generate)
+# HOW TO PASTE: create a blank screen named scrPhase1, select it in Tree view,
+# then press Ctrl+V with this text on the clipboard.
+# Set the SCREEN property by hand afterwards: Fill = gblColorBg
+# Needs scrHome, scrPhase2–5 and scrCoaching to exist (placeholders are fine).
+# =====================================================================
+- conP1Main:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =0
+      Width: =Min(Parent.Width, 1000)
+      Height: =Parent.Height
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutGap: =10
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+    Children:
+      # ---------- Header: Home, project name, Request coaching ----------
+      - conP1Header:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            FillPortions: =0
+            Height: =48
+          Children:
+            - btnP1Home:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="‹ Home"
+                  OnSelect: =Navigate(scrHome, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Width: =90
+                  Height: =38
+            - lblP1Project:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =gblProject.Title
+                  Font: =gblFont
+                  Size: =16
+                  FontWeight: =FontWeight.Bold
+                  Color: =gblColorText
+                  FillPortions: =1
+                  Height: =38
+            - btnP1Coach:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Request coaching"
+                  DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: =Set(gblCoachPhase, 1); Navigate(scrCoaching, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorPrimary
+                  BorderThickness: =1
+                  Width: =150
+                  Height: =38
+      # ---------- Read-only banner (admin looking at someone else's project) ----------
+      - lblP1ReadOnly:
+          Control: Label@2.5.1
+          Properties:
+            Visible: =!gblIsOwner
+            Text: ="Admin view (read-only). This project belongs to " & gblProject.'Created By'.DisplayName & "."
+            Font: =gblFont
+            Size: =12
+            Color: =gblColorWarn
+            Fill: =gblColorPrimaryLight
+            PaddingLeft: =8
+            FillPortions: =0
+            Height: =32
+      # ---------- Phase stepper (scrolls sideways on phones) ----------
+      - conP1Stepper:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =6
+            LayoutOverflowX: =LayoutOverflow.Scroll
+            FillPortions: =0
+            Height: =44
+          Children:
+            - btnP1Step1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="1 · " & LookUp(gblPhases, Num = 1, Short)
+                  OnSelect: =Navigate(scrPhase1, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =11
+                  Fill: =gblColorPrimary
+                  Color: =gblColorSurface
+                  HoverFill: =gblColorPrimaryDark
+                  Width: =120
+                  Height: =36
+            - btnP1Step2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="2 · " & LookUp(gblPhases, Num = 2, Short)
+                  OnSelect: =Navigate(scrPhase2, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =11
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Width: =120
+                  Height: =36
+            - btnP1Step3:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="3 · " & LookUp(gblPhases, Num = 3, Short)
+                  OnSelect: =Navigate(scrPhase3, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =11
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Width: =120
+                  Height: =36
+            - btnP1Step4:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="4 · " & LookUp(gblPhases, Num = 4, Short)
+                  OnSelect: =Navigate(scrPhase4, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =11
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Width: =120
+                  Height: =36
+            - btnP1Step5:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="5 · " & LookUp(gblPhases, Num = 5, Short)
+                  OnSelect: =Navigate(scrPhase5, ScreenTransition.None)
+                  Font: =gblFont
+                  Size: =11
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Width: =120
+                  Height: =36
+      # ---------- Phase title + technique refresher ----------
+      - conP1Help:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            Fill: =gblColorSurface
+            PaddingLeft: =12
+            PaddingRight: =12
+            PaddingTop: =6
+            PaddingBottom: =6
+            FillPortions: =0
+            Height: =If(locShowHelp, 128, 48)
+          Children:
+            - conP1HelpRow:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  FillPortions: =0
+                  Height: =36
+                Children:
+                  - lblP1PhaseName:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Phase 1 · " & LookUp(gblPhases, Num = 1, Name)
+                        Font: =gblFont
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Color: =gblColorPrimary
+                        FillPortions: =1
+                        Height: =36
+                  - btnP1HelpToggle:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(locShowHelp, "Hide tips ▴", "Technique tips ▾")
+                        OnSelect: |-
+                          =UpdateContext({locShowHelp: !locShowHelp})
+                        Font: =gblFont
+                        Size: =11
+                        Fill: =gblColorSurface
+                        Color: =gblColorPrimary
+                        HoverFill: =gblColorPrimaryLight
+                        HoverColor: =gblColorPrimary
+                        Width: =140
+                        Height: =32
+            - lblP1HelpText:
+                Control: Label@2.5.1
+                Properties:
+                  Visible: =locShowHelp
+                  Text: =LookUp(gblPhases, Num = 1, Help)
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  VerticalAlign: =VerticalAlign.Top
+                  Overflow: =Overflow.Scroll
+                  FillPortions: =1
+      # ---------- Step tabs ----------
+      - conP1Tabs:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =6
+            FillPortions: =0
+            Height: =40
+          Children:
+            - btnP1TabIdeas:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="a. Brainstorm"
+                  OnSelect: |-
+                    =UpdateContext({locStep: 1})
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =If(Coalesce(locStep, 1) = 1, gblColorPrimaryLight, gblColorBg)
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  FillPortions: =1
+                  Height: =36
+            - btnP1TabCluster:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="b. Cluster & select"
+                  OnSelect: |-
+                    =UpdateContext({locStep: 2})
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =If(locStep = 2, gblColorPrimaryLight, gblColorBg)
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  FillPortions: =1
+                  Height: =36
+            - btnP1TabHmw:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="c. How Might We"
+                  OnSelect: |-
+                    =UpdateContext({locStep: 3})
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =If(locStep = 3, gblColorPrimaryLight, gblColorBg)
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  FillPortions: =1
+                  Height: =36
+      # ======================= STEP a: BRAINSTORM (divergent) =======================
+      - conP1StepIdeas:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            Visible: =Coalesce(locStep, 1) = 1
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =8
+            FillPortions: =1
+          Children:
+            - lblP1IdeasHint:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Write down every idea, however rough. Don't judge them yet. You'll sort them in the next step."
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Height: =40
+            - conP1AddRow:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =8
+                  FillPortions: =0
+                  Height: =44
+                Children:
+                  - txtP1Idea:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =""
+                        HintText: ="Type an idea (no CUI or PII)"
+                        AccessibleLabel: ="New idea"
+                        MaxLength: =255
+                        DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                        Font: =gblFont
+                        Size: =12
+                        BorderColor: =gblColorBorder
+                        FillPortions: =1
+                        Height: =40
+                  - btnP1AddIdea:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Add idea"
+                        DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtP1Idea.Text)),
+                                  Notify("Type an idea first.", NotificationType.Warning),
+                              CountRows(colIdeas) >= gblMaxIdeas,    // NON-DELEGABLE (local, bounded)
+                                  Notify("This project has reached the " & gblMaxIdeas & "-idea limit. Remove some ideas to add more.", NotificationType.Warning),
+                              With(
+                                  {r: IfError(
+                                      Patch(MR_Ideas, Defaults(MR_Ideas), {
+                                          Title:     Left(Trim(txtP1Idea.Text), 255),
+                                          ProjectID: gblProjectID,
+                                          Level:     1,
+                                          Selected:  false
+                                      }),
+                                      Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't save the idea. Check your connection and try again.", NotificationType.Error),
+                                      Collect(colIdeas, r);
+                                      Reset(txtP1Idea);
+                                      Select(btnP1Touch)
+                                  )
+                              )
+                          )
+                        Font: =gblFont
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =gblColorPrimary
+                        Color: =gblColorSurface
+                        HoverFill: =gblColorPrimaryDark
+                        Width: =110
+                        Height: =40
+            - lblP1IdeaCount:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =CountRows(Filter(colIdeas, Level = 1)) & " ideas so far"
+                  Font: =gblFont
+                  Size: =11
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Height: =22
+            - galP1Ideas:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  # Local collection, newest first. NON-DELEGABLE is fine here (bounded by gblMaxIdeas).
+                  Items: =SortByColumns(Filter(colIdeas, Level = 1), "ID", SortOrder.Descending)
+                  TemplateSize: =52
+                  TemplatePadding: =4
+                  TemplateFill: =gblColorSurface
+                  ShowScrollbar: =true
+                  FillPortions: =1
+                Children:
+                  - lblP1IdeaText:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =ThisItem.Title
+                        Font: =gblFont
+                        Size: =12
+                        Color: =gblColorText
+                        X: =12
+                        Y: =4
+                        Width: =Parent.TemplateWidth - 120
+                        Height: =40
+                  - btnP1DelIdea:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Remove"
+                        Visible: =gblIsOwner
+                        OnSelect: |-
+                          =If(
+                              CountRows(Filter(colIdeas, ParentIdeaID = ThisItem.ID)) > 0,
+                                  Notify("This idea has Lotus petals. Remove them in Phase 3 first.", NotificationType.Warning),
+                              IfError(
+                                  Remove(MR_Ideas, LookUp(MR_Ideas, ID = ThisItem.ID)),
+                                  Notify("Couldn't remove the idea. Check your connection and try again.", NotificationType.Error),
+                                  Remove(colIdeas, ThisItem);
+                                  Select(btnP1Touch)
+                              )
+                          )
+                        Font: =gblFont
+                        Size: =11
+                        Fill: =gblColorSurface
+                        Color: =gblColorDanger
+                        HoverFill: =gblColorBg
+                        HoverColor: =gblColorDanger
+                        X: =Parent.TemplateWidth - 100
+                        Y: =8
+                        Width: =88
+                        Height: =32
+      # ======================= STEP b: CLUSTER & SELECT (convergent) =======================
+      - conP1StepCluster:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            Visible: =locStep = 2
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =8
+            FillPortions: =1
+          Children:
+            - lblP1ClusterHint:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Give similar ideas the same cluster name (e.g. Process, Training, Tools), then tick the ideas worth taking into Phase 2."
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Height: =40
+            - lblP1SelCount:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =CountRows(Filter(colIdeas, Level = 1 && Selected)) & " of " & CountRows(Filter(colIdeas, Level = 1)) & " ideas selected"
+                  Font: =gblFont
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Color: =gblColorPrimary
+                  FillPortions: =0
+                  Height: =22
+            - galP1Cluster:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  # Sorted by cluster so related ideas sit together. Local collection.
+                  Items: =SortByColumns(Filter(colIdeas, Level = 1), "ClusterName", SortOrder.Ascending, "ID", SortOrder.Ascending)
+                  TemplateSize: =60
+                  TemplatePadding: =4
+                  TemplateFill: =If(ThisItem.Selected, gblColorPrimaryLight, gblColorSurface)
+                  ShowScrollbar: =true
+                  FillPortions: =1
+                Children:
+                  - chkP1Selected:
+                      Control: Classic/CheckBox@2.1.0
+                      Properties:
+                        Text: =""
+                        Default: =ThisItem.Selected
+                        DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnCheck: |-
+                          =// Guard: only save on a real change (galleries re-fire OnCheck/OnUncheck when they re-sort)
+                          If(!ThisItem.Selected,
+                              With({r: IfError(Patch(MR_Ideas, LookUp(MR_Ideas, ID = ThisItem.ID), {Selected: true}), Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't save. Check your connection and try again.", NotificationType.Error),
+                                      Patch(colIdeas, ThisItem, {Selected: true}); Select(btnP1Touch))))
+                        OnUncheck: |-
+                          =// Guard: only save on a real change (galleries re-fire OnCheck/OnUncheck when they re-sort)
+                          If(ThisItem.Selected,
+                              With({r: IfError(Patch(MR_Ideas, LookUp(MR_Ideas, ID = ThisItem.ID), {Selected: false}), Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't save. Check your connection and try again.", NotificationType.Error),
+                                      Patch(colIdeas, ThisItem, {Selected: false}); Select(btnP1Touch))))
+                        X: =4
+                        Y: =10
+                        Width: =40
+                        Height: =40
+                  - lblP1ClusterIdea:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =ThisItem.Title
+                        Font: =gblFont
+                        Size: =12
+                        Color: =gblColorText
+                        X: =48
+                        Y: =4
+                        Width: =Parent.TemplateWidth - 48 - 170
+                        Height: =48
+                  - txtP1Cluster:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =ThisItem.ClusterName
+                        HintText: ="Cluster"
+                        AccessibleLabel: ="Cluster name for " & ThisItem.Title
+                        MaxLength: =60
+                        DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnChange: |-
+                          =If(Trim(Self.Text) <> Coalesce(ThisItem.ClusterName, ""),
+                              With({r: IfError(Patch(MR_Ideas, LookUp(MR_Ideas, ID = ThisItem.ID), {ClusterName: Trim(Self.Text)}), Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't save the cluster. Check your connection and try again.", NotificationType.Error),
+                                      Patch(colIdeas, ThisItem, {ClusterName: r.ClusterName}); Select(btnP1Touch))))
+                        Font: =gblFont
+                        Size: =11
+                        BorderColor: =gblColorBorder
+                        X: =Parent.TemplateWidth - 164
+                        Y: =12
+                        Width: =156
+                        Height: =36
+      # ======================= STEP c: HOW MIGHT WE builder =======================
+      - conP1StepHmw:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            Visible: =locStep = 3
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =6
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            FillPortions: =1
+          Children:
+            - lblP1HmwHint:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Turn your problem into a question that points at an outcome. Fill in the three blanks."
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Height: =40
+            - lblP1HmwActionLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="How might we… (action)"
+                  Font: =gblFont
+                  Size: =12
+                  FontWeight: =FontWeight.Semibold
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - txtP1HmwAction:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =gblProject.HMWAction
+                  HintText: ="e.g. cut the wait for new-arrival equipment"
+                  AccessibleLabel: ="How might we, action"
+                  MaxLength: =200
+                  DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                  Font: =gblFont
+                  Size: =12
+                  BorderColor: =gblColorBorder
+                  FillPortions: =0
+                  Height: =40
+            - lblP1HmwWhoLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="for… (who)"
+                  Font: =gblFont
+                  Size: =12
+                  FontWeight: =FontWeight.Semibold
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - txtP1HmwWho:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =gblProject.HMWWho
+                  HintText: ="e.g. newly arrived Airmen"
+                  AccessibleLabel: ="How might we, for who"
+                  MaxLength: =200
+                  DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                  Font: =gblFont
+                  Size: =12
+                  BorderColor: =gblColorBorder
+                  FillPortions: =0
+                  Height: =40
+            - lblP1HmwOutcomeLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="so that… (outcome)"
+                  Font: =gblFont
+                  Size: =12
+                  FontWeight: =FontWeight.Semibold
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - txtP1HmwOutcome:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =gblProject.HMWOutcome
+                  HintText: ="e.g. they're mission-ready in their first week"
+                  AccessibleLabel: ="How might we, so that outcome"
+                  MaxLength: =200
+                  DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                  Font: =gblFont
+                  Size: =12
+                  BorderColor: =gblColorBorder
+                  FillPortions: =0
+                  Height: =40
+            - lblP1HmwPreview:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="How might we " & Coalesce(Trim(txtP1HmwAction.Text), "[action]")
+                    & " for " & Coalesce(Trim(txtP1HmwWho.Text), "[who]")
+                    & " so that " & Coalesce(Trim(txtP1HmwOutcome.Text), "[outcome]") & "?"
+                  Font: =gblFont
+                  Size: =14
+                  Italic: =true
+                  Color: =gblColorPrimary
+                  Fill: =gblColorPrimaryLight
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  FillPortions: =0
+                  Height: =72
+            - conP1HmwButtons:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  LayoutGap: =8
+                  FillPortions: =0
+                  Height: =44
+                Children:
+                  - btnP1SaveHmw:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Save statement"
+                        DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtP1HmwAction.Text)) || IsBlank(Trim(txtP1HmwWho.Text)) || IsBlank(Trim(txtP1HmwOutcome.Text)),
+                                  Notify("Fill in all three blanks first.", NotificationType.Warning),
+                              With(
+                                  {r: IfError(
+                                      Patch(MR_Projects, gblProject, {
+                                          HMWAction:       Trim(txtP1HmwAction.Text),
+                                          HMWWho:          Trim(txtP1HmwWho.Text),
+                                          HMWOutcome:      Trim(txtP1HmwOutcome.Text),
+                                          HMWStatement:    lblP1HmwPreview.Text,
+                                          LastActivity:    Now(),
+                                          CurrentPhase:    1,
+                                          MaxPhaseReached: Max(Coalesce(gblProject.MaxPhaseReached, 1), 1),
+                                          Status:          {Value: If(gblProject.Status.Value = "Draft", "Active", gblProject.Status.Value)}
+                                      }),
+                                      Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't save the statement. Check your connection and try again.", NotificationType.Error),
+                                      Set(gblProject, r);
+                                      Notify("How Might We statement saved.", NotificationType.Success)
+                                  )
+                              )
+                          )
+                        Font: =gblFont
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =gblColorPrimary
+                        Color: =gblColorSurface
+                        HoverFill: =gblColorPrimaryDark
+                        Width: =150
+                        Height: =40
+                  - btnP1Next:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Next: Prioritize ›"
+                        OnSelect: =Navigate(scrPhase2, ScreenTransition.None)
+                        Font: =gblFont
+                        Size: =12
+                        Fill: =gblColorSurface
+                        Color: =gblColorPrimary
+                        HoverFill: =gblColorPrimaryLight
+                        HoverColor: =gblColorPrimary
+                        BorderColor: =gblColorPrimary
+                        BorderThickness: =1
+                        Width: =160
+                        Height: =40
+- btnP1Touch:
+    Control: Classic/Button@2.2.0
+    Properties:
+      # Hidden helper: stamps LastActivity/CurrentPhase/MaxPhaseReached on the project.
+      # Every write on this screen ends with Select(btnP1Touch). Owner only.
+      Visible: =false
+      Text: ="touch"
+      X: =0
+      Y: =0
+      Width: =10
+      Height: =10
+      OnSelect: |-
+        =If(gblIsOwner,
+            With(
+                {r: IfError(
+                    Patch(MR_Projects, gblProject, {
+                        LastActivity:    Now(),
+                        CurrentPhase:    1,
+                        MaxPhaseReached: Max(Coalesce(gblProject.MaxPhaseReached, 1), 1),
+                        Status:          {Value: If(gblProject.Status.Value = "Draft", "Active", gblProject.Status.Value)}
+                    }),
+                    Blank())},
+                If(!IsBlank(r), Set(gblProject, r))
+            )
+        )

@@ -1,0 +1,172 @@
+# =====================================================================
+# Mission Ready – scrCoaching (Request coaching. Used by every phase screen)
+# HOW TO PASTE: blank screen named scrCoaching > select in Tree view > Ctrl+V.
+# Screen property by hand: Fill = gblColorBg
+# The caller sets gblCoachPhase before Navigate(scrCoaching).
+# The admin is notified by Flow 1 (Sprint 3). Until then, requests simply land in the list.
+# =====================================================================
+- conCoMain:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =0
+      Width: =Min(Parent.Width, 720)
+      Height: =Parent.Height
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutGap: =8
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+    Children:
+      - btnCoBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="‹ Back"
+            OnSelect: =Back()
+            Font: =gblFont
+            Size: =12
+            Fill: =gblColorSurface
+            Color: =gblColorPrimary
+            HoverFill: =gblColorPrimaryLight
+            HoverColor: =gblColorPrimary
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            AlignInContainer: =AlignInContainer.Start
+            FillPortions: =0
+            Width: =90
+            Height: =38
+      - lblCoHead:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Request coaching"
+            Font: =gblFont
+            Size: =20
+            FontWeight: =FontWeight.Bold
+            Color: =gblColorPrimary
+            FillPortions: =0
+            Height: =40
+      - lblCoIntro:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Coaching is optional. Your request goes to the Mission Ready administrator, who will contact you the way you prefer. Nobody else sees it."
+            Font: =gblFont
+            Size: =12
+            Color: =gblColorMuted
+            FillPortions: =0
+            Height: =56
+      - lblCoProject:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Project: " & gblProject.Title
+            Font: =gblFont
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =gblColorText
+            FillPortions: =0
+            Height: =28
+      - lblCoPhaseLbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Which phase is this about?"
+            Font: =gblFont
+            Size: =12
+            Color: =gblColorText
+            FillPortions: =0
+            Height: =24
+      - ddCoPhase:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: |-
+              =ForAll(gblPhases, {Value: Num & ". " & Name})
+            Default: =gblCoachPhase & ". " & LookUp(gblPhases, Num = gblCoachPhase, Name)
+            AccessibleLabel: ="Phase"
+            Font: =gblFont
+            Size: =12
+            FillPortions: =0
+            Height: =40
+      - lblCoQLbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="What would you like help with? (required. No CUI or PII.)"
+            Font: =gblFont
+            Size: =12
+            Color: =gblColorText
+            FillPortions: =0
+            Height: =24
+      - txtCoQuestion:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: =""
+            Mode: =TextMode.MultiLine
+            HintText: ="e.g. I'm stuck choosing between two ideas. Can we talk it through?"
+            AccessibleLabel: ="Your question"
+            MaxLength: =2000
+            Font: =gblFont
+            Size: =12
+            BorderColor: =gblColorBorder
+            FillPortions: =0
+            Height: =140
+      - lblCoContactLbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="How should we contact you?"
+            Font: =gblFont
+            Size: =12
+            Color: =gblColorText
+            FillPortions: =0
+            Height: =24
+      - ddCoContact:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =Choices(MR_CoachingRequests.PreferredContact)
+            Default: ="Either"
+            AccessibleLabel: ="Preferred contact method"
+            Font: =gblFont
+            Size: =12
+            FillPortions: =0
+            Height: =40
+      - btnCoSend:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Send request"
+            DisplayMode: =If(gblIsOwner, DisplayMode.Edit, DisplayMode.Disabled)
+            OnSelect: |-
+              =With({ph: LookUp(gblPhases, Num & ". " & Name = ddCoPhase.Selected.Value, Num)},
+                  If(IsBlank(Trim(txtCoQuestion.Text)),
+                      Notify("Tell us what you'd like help with.", NotificationType.Warning),
+                      With(
+                          {r: IfError(
+                              Patch(MR_CoachingRequests, Defaults(MR_CoachingRequests), {
+                                  Title:            Left("Coaching – " & gblProject.Title & " – Phase " & ph, 255),
+                                  ProjectID:        gblProjectID,
+                                  ProjectTitle:     gblProject.Title,
+                                  Phase:            ph,
+                                  Question:         Trim(txtCoQuestion.Text),
+                                  PreferredContact: ddCoContact.Selected,
+                                  Status:           {Value: "New"}
+                              }),
+                              Blank())},
+                          If(IsBlank(r),
+                              Notify("Couldn't send your request. Check your connection and try again.", NotificationType.Error),
+                              // Every write stamps LastActivity (phase isn't changed by a coaching request)
+                              IfError(Set(gblProject, Patch(MR_Projects, gblProject, {LastActivity: Now()})), false);
+                              Reset(txtCoQuestion);
+                              Notify("Request sent. The administrator will contact you.", NotificationType.Success);
+                              Back()
+                          )
+                      )
+                  )
+              )
+            Font: =gblFont
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Fill: =gblColorPrimary
+            Color: =gblColorSurface
+            HoverFill: =gblColorPrimaryDark
+            FillPortions: =0
+            Height: =44

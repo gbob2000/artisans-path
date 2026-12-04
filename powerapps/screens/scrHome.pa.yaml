@@ -1,0 +1,569 @@
+# =====================================================================
+# Mission Ready – scrHome (Home / My Projects)
+# HOW TO PASTE: create a blank screen named scrHome, select it in Tree view,
+# then press Ctrl+V with this text on the clipboard (copy from the "- conHmMain"
+# line to the end).
+# Set the SCREEN properties by hand afterwards (see the property table):
+#   Fill      = gblColorBg
+#   OnVisible = (formula in the table)
+# Check the Control: versions first (02-powerapps-build.md, step 6).
+# =====================================================================
+- conHmMain:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =0
+      Width: =Min(Parent.Width, 1000)
+      Height: =Parent.Height
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutGap: =12
+      PaddingTop: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      PaddingRight: =16
+    Children:
+      - conHmHeader:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            FillPortions: =0
+            Height: =68
+          Children:
+            - lblHmTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =gblAppName
+                  Font: =gblFont
+                  Size: =22
+                  FontWeight: =FontWeight.Bold
+                  Color: =gblColorPrimary
+                  FillPortions: =0
+                  Height: =40
+            - lblHmTagline:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =gblAppTagline & "  ·  My projects"
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Height: =24
+      - conHmScope:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            Visible: =gblIsAdmin
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            FillPortions: =0
+            Height: =40
+          Children:
+            - btnHmScopeMine:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="My projects"
+                  OnSelect: =Set(gblHomeScope, "Mine")
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =If(gblHomeScope = "Mine", gblColorPrimary, gblColorSurface)
+                  Color: =If(gblHomeScope = "Mine", gblColorSurface, gblColorPrimary)
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorPrimary
+                  BorderThickness: =1
+                  RadiusTopLeft: =gblRadius
+                  RadiusTopRight: =gblRadius
+                  RadiusBottomLeft: =gblRadius
+                  RadiusBottomRight: =gblRadius
+                  Width: =120
+                  Height: =34
+            - btnHmScopeAll:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="All projects"
+                  OnSelect: =Set(gblHomeScope, "All")
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =If(gblHomeScope = "All", gblColorPrimary, gblColorSurface)
+                  Color: =If(gblHomeScope = "All", gblColorSurface, gblColorPrimary)
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorPrimary
+                  BorderThickness: =1
+                  RadiusTopLeft: =gblRadius
+                  RadiusTopRight: =gblRadius
+                  RadiusBottomLeft: =gblRadius
+                  RadiusBottomRight: =gblRadius
+                  Width: =120
+                  Height: =34
+            - lblHmScopeNote:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Admin view. Other people's projects open read-only."
+                  Font: =gblFont
+                  Size: =11
+                  Color: =gblColorMuted
+                  FillPortions: =1
+                  Height: =34
+      - conHmToolbar:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            FillPortions: =0
+            Height: =44
+          Children:
+            - txtHmSearch:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =""
+                  HintText: ="Search by name (starts with)"
+                  AccessibleLabel: ="Search projects by name"
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  BorderColor: =gblColorBorder
+                  FillPortions: =1
+                  LayoutMinWidth: =120
+                  Height: =40
+            - chkHmArchived:
+                Control: Classic/CheckBox@2.1.0
+                Properties:
+                  Text: ="Archived"
+                  Default: =false
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  Width: =110
+                  Height: =40
+            - btnHmNew:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="+ New project"
+                  OnSelect: |-
+                    =Reset(txtHmNewTitle); Reset(txtHmNewDesc); Reset(ddHmNewCategory); UpdateContext({locShowNew: true})
+                  Font: =gblFont
+                  Size: =12
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =gblColorPrimary
+                  Color: =gblColorSurface
+                  HoverFill: =gblColorPrimaryDark
+                  RadiusTopLeft: =gblRadius
+                  RadiusTopRight: =gblRadius
+                  RadiusBottomLeft: =gblRadius
+                  RadiusBottomRight: =gblRadius
+                  Width: =130
+                  Height: =40
+      - lblHmEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Visible: =CountRows(galHmProjects.AllItems) = 0
+            Text: |-
+              =If(chkHmArchived.Value,
+                  "No archived projects.",
+                  "No projects yet. Select + New project to start your first one.")
+            Font: =gblFont
+            Size: =13
+            Color: =gblColorMuted
+            FillPortions: =0
+            Height: =40
+      - galHmProjects:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            # DELEGABLE: Person .Email =, Choice .Value =, StartsWith(Title), SortByColumns on one column.
+            # Status uses = with OR (not <>) on purpose. Don't replace it with Search() or "in".
+            Items: |-
+              =If(
+                  gblHomeScope = "All" && gblIsAdmin && chkHmArchived.Value,
+                      SortByColumns(Filter(MR_Projects,
+                          Status.Value = "Archived" && StartsWith(Title, txtHmSearch.Text)),
+                          "LastActivity", SortOrder.Descending),
+                  gblHomeScope = "All" && gblIsAdmin,
+                      SortByColumns(Filter(MR_Projects,
+                          (Status.Value = "Draft" || Status.Value = "Active" || Status.Value = "On Hold" || Status.Value = "Completed")
+                          && StartsWith(Title, txtHmSearch.Text)),
+                          "LastActivity", SortOrder.Descending),
+                  chkHmArchived.Value,
+                      SortByColumns(Filter(MR_Projects,
+                          'Created By'.Email = gblMyEmail && Status.Value = "Archived"
+                          && StartsWith(Title, txtHmSearch.Text)),
+                          "LastActivity", SortOrder.Descending),
+                  SortByColumns(Filter(MR_Projects,
+                      'Created By'.Email = gblMyEmail
+                      && (Status.Value = "Draft" || Status.Value = "Active" || Status.Value = "On Hold" || Status.Value = "Completed")
+                      && StartsWith(Title, txtHmSearch.Text)),
+                      "LastActivity", SortOrder.Descending)
+              )
+            OnSelect: =Set(gblOpenID, ThisItem.ID); Select(btnHmOpenProject)
+            TemplateSize: =96
+            TemplatePadding: =6
+            TemplateFill: =gblColorSurface
+            ShowScrollbar: =true
+            FillPortions: =1
+          Children:
+            - lblHmPTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Title
+                  Font: =gblFont
+                  Size: =14
+                  FontWeight: =FontWeight.Semibold
+                  Color: =gblColorText
+                  X: =12
+                  Y: =6
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =28
+            - lblHmPMeta:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Category.Value & "  ·  Phase " & ThisItem.CurrentPhase & " of 5 ("
+                    & LookUp(gblPhases, Num = ThisItem.CurrentPhase, Short) & ")  ·  " & ThisItem.Status.Value
+                  Font: =gblFont
+                  Size: =11
+                  Color: =gblColorMuted
+                  X: =12
+                  Y: =34
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+            - lblHmPLast:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(ThisItem.LastActivity), "No activity yet",
+                        "Last activity " & Text(ThisItem.LastActivity, "d mmm yyyy"))
+                    & If(gblHomeScope = "All", "  ·  " & ThisItem.'Created By'.DisplayName, "")
+                  Font: =gblFont
+                  Size: =11
+                  Color: =gblColorMuted
+                  X: =12
+                  Y: =58
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+            - btnHmPOpen:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Open"
+                  OnSelect: =Set(gblOpenID, ThisItem.ID); Select(btnHmOpenProject)
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =gblColorPrimary
+                  Color: =gblColorSurface
+                  HoverFill: =gblColorPrimaryDark
+                  RadiusTopLeft: =gblRadius
+                  RadiusTopRight: =gblRadius
+                  RadiusBottomLeft: =gblRadius
+                  RadiusBottomRight: =gblRadius
+                  X: =Parent.TemplateWidth - 120
+                  Y: =8
+                  Width: =108
+                  Height: =34
+            - btnHmPArchive:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Visible: =ThisItem.'Created By'.Email = gblMyEmail || gblIsAdmin
+                  Text: =If(ThisItem.Status.Value = "Archived", "Reactivate", "Archive")
+                  OnSelect: |-
+                    =With(
+                        {newStatus: If(ThisItem.Status.Value = "Archived", "Active", "Archived")},
+                        IfError(
+                            Patch(MR_Projects, ThisItem, {Status: {Value: newStatus}}),
+                            Notify("Couldn't update the project. Check your connection and try again.", NotificationType.Error),
+                            Notify("Project " & If(newStatus = "Archived", "archived.", "reactivated."), NotificationType.Success)
+                        )
+                    )
+                  Font: =gblFont
+                  Size: =12
+                  Fill: =gblColorSurface
+                  Color: =gblColorPrimary
+                  HoverFill: =gblColorPrimaryLight
+                  HoverColor: =gblColorPrimary
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  RadiusTopLeft: =gblRadius
+                  RadiusTopRight: =gblRadius
+                  RadiusBottomLeft: =gblRadius
+                  RadiusBottomRight: =gblRadius
+                  X: =Parent.TemplateWidth - 120
+                  Y: =48
+                  Width: =108
+                  Height: =34
+- btnHmOpenProject:
+    Control: Classic/Button@2.2.0
+    Properties:
+      # Hidden helper: opens project gblOpenID. Called with Select() from the gallery and the deep link.
+      Visible: =false
+      Text: ="open"
+      X: =0
+      Y: =0
+      Width: =10
+      Height: =10
+      OnSelect: |-
+        =Set(gblProject, LookUp(MR_Projects, ID = gblOpenID));
+        If(IsBlank(gblProject),
+            Notify("That project couldn't be found, or you don't have access to it.", NotificationType.Error),
+            Set(gblProjectID, gblProject.ID);
+            Set(gblIsOwner, gblProject.'Created By'.Email = gblMyEmail);
+            // DELEGABLE (Number =). Bounded per project, so the screens work on these collections locally.
+            ClearCollect(colIdeas, Filter(MR_Ideas, ProjectID = gblProjectID));
+            ClearCollect(colTasks, Filter(MR_Tasks, ProjectID = gblProjectID));
+            // Repeat engagement: the owner's first visit on a later calendar day (local time). Written once.
+            If(gblIsOwner && IsBlank(gblProject.ReturnVisitDate)
+                && Date(Year(gblProject.Created), Month(gblProject.Created), Day(gblProject.Created)) <> Today(),
+                With({r: IfError(Patch(MR_Projects, gblProject, {ReturnVisitDate: Now()}), Blank())},
+                    If(!IsBlank(r), Set(gblProject, r)))
+            );
+            Navigate(
+                Switch(gblProject.CurrentPhase, 2, scrPhase2, 3, scrPhase3, 4, scrPhase4, 5, scrPhase5, scrPhase1),
+                ScreenTransition.None)
+        )
+- conHmDlgNew:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      Visible: =locShowNew
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      Fill: =gblColorOverlay
+    Children:
+      - conHmDlgNewCard:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(16, (Parent.Height - Self.Height) / 2)
+            Width: =Min(Parent.Width - 32, 480)
+            Height: =470
+            Fill: =gblColorSurface
+            RadiusTopLeft: =gblRadius
+            RadiusTopRight: =gblRadius
+            RadiusBottomLeft: =gblRadius
+            RadiusBottomRight: =gblRadius
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =8
+            PaddingTop: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            PaddingRight: =20
+          Children:
+            - lblHmNewHead:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="New project"
+                  Font: =gblFont
+                  Size: =18
+                  FontWeight: =FontWeight.Bold
+                  Color: =gblColorPrimary
+                  FillPortions: =0
+                  Height: =36
+            - lblHmNewTitleLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Project name (required)"
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - txtHmNewTitle:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =""
+                  HintText: ="e.g. Cut in-processing time in half"
+                  AccessibleLabel: ="Project name"
+                  MaxLength: =120
+                  Font: =gblFont
+                  Size: =12
+                  BorderColor: =gblColorBorder
+                  FillPortions: =0
+                  Height: =40
+            - lblHmNewCatLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Category"
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - ddHmNewCategory:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  Items: =Choices(MR_Projects.Category)
+                  Default: ="Personal"
+                  AccessibleLabel: ="Category"
+                  Font: =gblFont
+                  Size: =12
+                  FillPortions: =0
+                  Height: =40
+            - lblHmNewDescLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Short description (optional). No CUI or PII."
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  FillPortions: =0
+                  Height: =24
+            - txtHmNewDesc:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =""
+                  Mode: =TextMode.MultiLine
+                  AccessibleLabel: ="Short description"
+                  Font: =gblFont
+                  Size: =12
+                  BorderColor: =gblColorBorder
+                  FillPortions: =1
+            - conHmNewButtons:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  LayoutGap: =8
+                  FillPortions: =0
+                  Height: =44
+                Children:
+                  - btnHmNewCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cancel"
+                        OnSelect: |-
+                          =UpdateContext({locShowNew: false})
+                        Font: =gblFont
+                        Size: =12
+                        Fill: =gblColorSurface
+                        Color: =gblColorPrimary
+                        HoverFill: =gblColorPrimaryLight
+                        HoverColor: =gblColorPrimary
+                        BorderColor: =gblColorBorder
+                        BorderThickness: =1
+                        Width: =110
+                        Height: =40
+                  - btnHmNewCreate:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Create"
+                        OnSelect: |-
+                          =If(IsBlank(Trim(txtHmNewTitle.Text)),
+                              Notify("Give your project a name.", NotificationType.Warning),
+                              With(
+                                  {r: IfError(
+                                      Patch(MR_Projects, Defaults(MR_Projects), {
+                                          Title:           Trim(txtHmNewTitle.Text),
+                                          Category:        ddHmNewCategory.Selected,
+                                          Description:     txtHmNewDesc.Text,
+                                          Status:          {Value: "Draft"},
+                                          CurrentPhase:    1,
+                                          MaxPhaseReached: 1,
+                                          LastActivity:    Now(),
+                                          ReportCount:     0
+                                      }),
+                                      Blank())},
+                                  If(IsBlank(r),
+                                      Notify("Couldn't create the project. Check your connection and try again.", NotificationType.Error),
+                                      UpdateContext({locShowNew: false});
+                                      Set(gblOpenID, r.ID);
+                                      Select(btnHmOpenProject)
+                                  )
+                              )
+                          )
+                        Font: =gblFont
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =gblColorPrimary
+                        Color: =gblColorSurface
+                        HoverFill: =gblColorPrimaryDark
+                        Width: =110
+                        Height: =40
+- conHmDlgNotice:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      Visible: =gblShowNotice
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      Fill: =gblColorOverlay
+    Children:
+      - conHmNoticeCard:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(16, (Parent.Height - Self.Height) / 2)
+            Width: =Min(Parent.Width - 32, 560)
+            Height: =Min(Parent.Height - 32, 560)
+            Fill: =gblColorSurface
+            RadiusTopLeft: =gblRadius
+            RadiusTopRight: =gblRadius
+            RadiusBottomLeft: =gblRadius
+            RadiusBottomRight: =gblRadius
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =12
+            PaddingTop: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            PaddingRight: =20
+          Children:
+            - lblHmNoticeHead:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Before you start"
+                  Font: =gblFont
+                  Size: =18
+                  FontWeight: =FontWeight.Bold
+                  Color: =gblColorPrimary
+                  FillPortions: =0
+                  Height: =36
+            - lblHmNoticeBody:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =gblNoticeText
+                  Font: =gblFont
+                  Size: =12
+                  Color: =gblColorText
+                  VerticalAlign: =VerticalAlign.Top
+                  Overflow: =Overflow.Scroll
+                  FillPortions: =1
+            - btnHmNoticeOk:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="I understand"
+                  OnSelect: |-
+                    =With(
+                        {r: IfError(
+                            If(IsBlank(gblSettings),
+                                Patch(MR_UserSettings, Defaults(MR_UserSettings),
+                                    {Title: gblMyEmail, NoticeVersion: gblNoticeVersion, NoticeAcknowledgedOn: Now()}),
+                                Patch(MR_UserSettings, gblSettings,
+                                    {NoticeVersion: gblNoticeVersion, NoticeAcknowledgedOn: Now()})
+                            ),
+                            Blank())},
+                        If(IsBlank(r),
+                            Notify("We couldn't save your acknowledgement. Check your connection and try again.", NotificationType.Error),
+                            Set(gblSettings, r);
+                            Set(gblShowNotice, false)
+                        )
+                    )
+                  Font: =gblFont
+                  Size: =13
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =gblColorPrimary
+                  Color: =gblColorSurface
+                  HoverFill: =gblColorPrimaryDark
+                  FillPortions: =0
+                  Height: =44
