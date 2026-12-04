@@ -1,6 +1,6 @@
 # 00 – Architecture: Mission Ready Project Development & Coaching Platform
 
-**Status:** Sprint 0 draft, waiting for review
+**Status:** Sprint 0, revision 2. Revised for hosting on your existing Team and an admin "All projects" view
 **Scope:** decisions, data model, licensing check, delegation review, risks, tenant checks, and open questions.
 
 > Sample data in this repo is fictional throughout. Do not put real names, units or CUI into test items.
@@ -11,8 +11,10 @@
 
 | Layer | Choice | Why |
 |---|---|---|
-| Data | 6 SharePoint lists (plus 1 optional library) on one dedicated site | Standard connector, no Dataverse, and site owners can build it in the UI |
+| Hosting | Your **existing Team's SharePoint site**. The lists get their own permissions, and the app sits as a tab in a new **standard** channel | No new site to request. Participants only reach the Mission Ready lists, never the rest of your site (§4.1) |
+| Data | 7 SharePoint lists (plus 1 optional library) | Standard connector, no Dataverse, and site owners can build it in the UI |
 | Privacy | List-level item permissions (read and edit own items only); admins are site owners | SharePoint enforces it on the server, so the app can't bypass it |
+| Admin view | A "My projects / All projects" switch on Home, shown only to admins (detected through the Owners-only `MR_Admins` list) | You can see and open every project from inside the app |
 | App | One canvas app with classic controls in responsive containers, and theme in `App.Formulas` | Classic controls are the most stable option on gov clouds, and containers make the layout mobile-friendly |
 | Automation | 3 cloud flows, all on standard connectors | Coaching notice, weekly digest and PDF report |
 | Monitoring | SharePoint list views plus the weekly digest email | Passive, admin-only, no extra licences |
@@ -22,7 +24,7 @@
 
 ## 2. Changes to your data model, with reasons
 
-I kept your model and made 10 changes. Each one fixes a specific problem.
+I kept your model and made 11 changes. Each one fixes a specific problem.
 
 | # | Change | Reason |
 |---|---|---|
@@ -35,7 +37,8 @@ I kept your model and made 10 changes. Each one fixes a specific problem.
 | C7 | **Added `PetalPosition` (1–8) to MR_Ideas, and `FocusIdeaID` to MR_Projects** | Without a position, the Lotus layout reshuffles every time it loads. `FocusIdeaID` lets the user come back to the Lotus they were working on. |
 | C8 | **Added `ProjectTitle` (text snapshot) and `ClosedDate` to MR_CoachingRequests** | The coaching email can then show the project name without a second lookup. It also means a future coach can read a request **without needing access to MR_Projects** (see §6). |
 | C9 | **Added `ReportCount` and `LastReportDate` to MR_Projects** | These count Phase 5 usage, which shows people applying the techniques, without anyone opening the PDFs. |
-| C10 | **MR_Reports library: decision needed** (§11, Q3) | Document libraries **don't support** the "read/edit only own items" setting, because it only exists on lists. As written, every participant would see every report. |
+| C10 | **MR_Reports library: replaced by the user's OneDrive by default** (§3.7, §11) | Document libraries **don't support** the "read/edit only own items" setting, because it only exists on lists. As written, every participant would see every report. |
+| C11 | **Added an `MR_Admins` list** (Owners only) | The app needs a way to know who is an admin, so it can show the "All projects" view, without hard-coding emails. Participants can't read the list, so the check comes back empty for them. A new admin is one new row |
 
 ---
 
@@ -118,25 +121,45 @@ The requester is the item's **Created By**, so there's no separate column for it
 | NoticeVersion | Number | The notice version the user acknowledged |
 | NoticeAcknowledgedOn | Date and time | |
 
-### 3.6 MR_Reports (library): see Q3
+### 3.6 MR_Admins (new, C11). Owners only
+| Column | Type | Notes |
+|---|---|---|
+| Title | Single line | The admin's email address (same format as check T2) |
+| Admin | Person or Group | People only. Used for display |
+
+The app checks `!IsBlank(LookUp(MR_Admins, Title = gblMyEmail))`, which is delegable. **The list is not a security boundary.** If it were misconfigured, a participant would still only get their own projects back, because item-level permissions are enforced by SharePoint.
+
+### 3.7 MR_Reports (library): Option A is the default
 - **Option A (recommended):** no library. The report flow runs **as the participant** and saves the PDF in *their own* OneDrive under `/MissionReady/Reports/`. It's private by default, needs no permission tricks, and the flow can only ever read that user's own data. The admin sees usage through `ReportCount` and `LastReportDate`, but not the PDFs.
 - **Option B:** MR_Reports library with **broken inheritance, Owners only**. The flow runs **as the admin**, checks that the caller owns the project, saves the PDF there, then uses the SharePoint action *Grant access to an item or a folder* (standard) to give the caller View access to that one file. This is more moving parts, and the flow has elevated rights, so it must check the caller's identity: it compares the project's Created By email with the caller's email, which the Power Apps (V2) trigger passes in the request header `x-ms-user-email`.
 
 ---
 
-## 4. Permissions and privacy model
+## 4. Hosting, permissions and privacy model
 
-| Principal | Site | MR_Projects / Ideas / Tasks / CoachingRequests / UserSettings |
-|---|---|---|
-| Admin(s) | **Owners** (Full Control) | See and edit everything. Full Control includes *Override List Behaviors*, which bypasses item-level permissions |
-| Participants | **Members**, using a custom permission level **"MR Contribute (no delete)"** (recommended, Q5) | Item-level settings: *Read: items created by the user*, *Create and Edit: items created by the user* |
-| Future coaches | A custom level on **MR_CoachingRequests only** (see §6) | Read all coaching requests. No access to projects |
+### 4.1 Hosting on your existing Team
+- **Where the data lives:** all Mission Ready lists are created on the **Team's main SharePoint site**, the one behind the Team's standard channels.
+- **Your private channels aren't affected.** Each private channel has its *own separate* SharePoint site, and nothing in this design touches them. **Don't** create the Mission Ready channel as a private or shared channel, because its lists would end up on yet another site.
+- **The channel:** create a new **standard** channel (for example "Mission Ready Admin") and add the app as a tab. Every member of your Team can see the tab, but they still only see their own projects unless they're Owners (see below).
+- **Participants reach the app through a link**, or a tab they pin in their own Teams. They **don't** join your Team.
 
-Key points:
+### 4.2 Who can see what
+| Principal | Team site | MR_Projects, Ideas, Tasks, CoachingRequests, UserSettings | MR_Admins |
+|---|---|---|---|
+| **You, and any other Team Owner** | Owners (Full Control) | **See and edit everything.** Full Control includes *Override List Behaviors*, which bypasses item-level permissions | Read and edit |
+| **Team Members** (your current team) | Members (unchanged) | Removed from these lists. If they want to take part, they're covered by the Participants row | No access |
+| **Participants** | Nothing beyond *Limited Access*, which SharePoint adds automatically so they can reach the lists | A SharePoint group **"MR Participants"** with the custom level **"MR Contribute (no delete)"**, plus item-level settings *Read: items created by the user* and *Create and Edit: items created by the user* | No access |
+| **Future coaches** | — | A custom level on **MR_CoachingRequests only** (§6) | No access |
+
+How it's set up (click-by-click in Sprint 1): on each Mission Ready list, **Stop inheriting permissions**, remove the Team's Members and Visitors groups, keep the Owners group, then grant **MR Participants** the no-delete level. SharePoint then gives participants *Limited Access* to the site, which means they can reach those lists but can't browse your channels' files, pages or other lists.
+
+**⚠️ Every Owner of your Team is an admin of Mission Ready.** Team Owners are automatically owners of the SharePoint site, which bypasses item-level permissions. So anyone you've made a Team Owner can read every participant's projects in SharePoint, even if they aren't in `MR_Admins`. The `MR_Admins` list only controls the in-app "All projects" switch. **Please check your Team's owner list** and keep it to people who should see participant data. The first-run notice will tell participants that "the Mission Ready program administrators" can see their projects.
+
+### 4.3 Other rules
 - Item-level permission is a **list setting** (List settings → Advanced settings). It is enforced by SharePoint on every API call, including the Power Apps connector, the REST API, search and the "Export to Excel" button. The app is **not** what keeps data private, so even someone who opens the list directly in SharePoint only sees their own items.
-- Because admins see everything, the app's "My Projects" gallery must **also** filter on `Created By`. Otherwise an admin's home screen would show every user's projects.
-- Without a custom level, Contribute lets users **delete** their own items, which silently corrupts the metrics (a deleted project vanishes from "projects created"). I recommend a copy of Contribute without *Delete Items*, with an **Archive** action in the app instead. Deletion then becomes an admin task done on request. See Q5.
-- **First-run notice:** a modal on first launch (and again whenever `NoticeVersion` goes up). It covers what is stored, who can see it (you, plus N named site owner roles), what is *not* done (no automatic contact, no grading), a "**Do not enter CUI, classified or PII**" warning, and how to ask for deletion. The acknowledgement is written to MR_UserSettings.
+- **My projects vs All projects:** the Home gallery filters on `Created By` by default, so your own projects aren't buried under everyone else's. Admins get a switch to **All projects**, which adds owner name, phase, status and last activity, and can open any project read-and-write. Viewing is passive and never sends anything to the participant (locked decision #4).
+- Without a custom level, Contribute lets users **delete** their own items, which silently corrupts the metrics (a deleted project vanishes from "projects created"). I'll use a copy of Contribute without *Delete Items*, with an **Archive** action in the app instead. Deletion then becomes an admin task done on request.
+- **First-run notice:** a modal on first launch (and again whenever `NoticeVersion` goes up). It covers what is stored, who can see it (you and the program administrators), what is *not* done (no automatic contact, no grading), a "**Do not enter CUI, classified or PII**" warning, and how to ask for deletion. The acknowledgement is written to MR_UserSettings.
 
 ---
 
@@ -212,6 +235,7 @@ scrHome → scrPhase1 Define & Generate
 Shared components: cmpHeader (phase stepper, Home, Request Coaching), cmpHelp (2–3 sentence refresher), cmpCoachingDialog, cmpNoticeDialog
 ```
 
+- **Admin view:** `gblIsAdmin` is set once at start from `MR_Admins`. It shows the "My projects / All projects" switch and an owner column on Home. All-projects queries use the same delegable filters, minus the `Created By` condition.
 - **Phase navigation is soft-gated:** the stepper suggests the next phase, but users can move freely, because this is a self-guided tool and not a compliance gate.
 - **The write pattern:** every save goes through one formula pattern, `Patch` the item followed by `Patch` the project, setting `LastActivity = Now()`, `MaxPhaseReached = Max(existing, thisPhase)` and, if Status is Draft, `Status = "Active"`. That's 2 calls per save, which is acceptable.
 - **Deep link:** `<app URL>?projectId=123` opens a project directly, and the coaching email uses it. Admins can open any project because they're owners.
@@ -225,7 +249,9 @@ Shared components: cmpHeader (phase stepper, Home, Request Coaching), cmpHelp (2
 | ID | Risk | Impact | Mitigation |
 |---|---|---|---|
 | R-1 | **Identity mismatch on DoD.** `User().Email` often returns the **UPN** (e.g. `1234567890.MIL@mil`), while `'Created By'.Email` holds the **mail** address (`first.last.mil@us.af.mil`). The home gallery would then show nothing | **High**: the app looks empty | Tenant check T2. Use `gblMyEmail = Office365Users.MyProfileV2().mail`, and set it from whichever value matches Created By in your tenant. Item-level permissions still protect the data either way |
-| R-2 | Participants can't reach the SharePoint site | High: the app errors for every user | Q2: decide how participants get Member access |
+| R-2 | Participants can't reach the lists, or can't open the app | High: the app errors for every user | Q2: who goes in "MR Participants", and who the app is shared with |
+| R-15 | Other Team Owners can read all participant data (§4.2) | Medium (privacy) | Keep the Team's owner list short. Name the program administrators in the notice |
+| R-16 | Someone later re-inherits permissions on a list (for example, clicks "Delete unique permissions") and your whole Team gains access | Medium | The admin guide gets a monthly 2-minute permissions check. The test plan includes a "Team Member who isn't a participant sees nothing" case |
 | R-3 | **DLP policy** puts SharePoint, Outlook, OneDrive or Teams in different groups, or blocks Teams | High: flows are blocked at save | Check with the tenant Power Platform admin (T6) before Sprint 3 |
 | R-4 | Flows are owned by a person who PCSes or separates, and break | Medium | Add a **co-owner** (a second admin) to every flow and the app. Handover checklist in the admin guide. A non-person account is better if your tenant allows one |
 | R-5 | Users enter CUI, PII or classified content | High (compliance) | Notice text, a placeholder hint on every text box, a site sensitivity label if available, and admin reviews only at aggregate level |
@@ -234,7 +260,7 @@ Shared components: cmpHeader (phase stepper, Home, Request Coaching), cmpHelp (2
 | R-8 | OneDrive *Convert file* is missing or poor quality in DoD | Medium: affects Phase 5 only | Tenant check T4. Fallback: deliver the `.html` file (it opens in any browser and prints to PDF) |
 | R-9 | Unique-permission sprawl (Option B only) | Low | One unique scope per report. The SharePoint guidance limit is about 50,000 per list, so this is fine at PDC scale |
 | R-10 | The environment has Dataverse and Studio quietly creates the app inside a solution | Low | That's storage, not licensing, so it does **not** trigger premium. Fine either way. Just don't use environment variables or connection references |
-| R-11 | Users delete items in SharePoint and the metrics drift | Medium | Q5: a no-delete permission level |
+| R-11 | Users delete items in SharePoint and the metrics drift | Medium | The "MR Contribute (no delete)" permission level |
 | R-12 | Teams tab or mobile: Power Apps mobile or Teams side-loading is restricted on government devices | Low | The primary entry is the browser link. Add as a Teams **Website** tab if the Power Apps Teams app is blocked |
 | R-13 | Time zones: "different day" for repeat engagement | Low | Measure in the user's **local** day inside the app: `DateValue(Now())` vs the local value of `Created` |
 | R-14 | Accessibility (Section 508) | Medium | Every control gets an `AccessibleLabel`, theme contrast is at least 4.5:1, and nothing relies on colour alone (PICK quadrants carry text labels) |
@@ -256,24 +282,27 @@ I can't see your tenant, so these checks replace guesses with facts. Reply with 
 
 ---
 
-## 11. Questions for you (answers needed before Sprint 1)
+## 11. Decisions and questions
 
-**Q1 – Environment.** Will you build in the **default** environment or a dedicated one? A dedicated environment (if your admins allow it) keeps this away from tenant-wide DLP changes. Either works for the design.
+### Decided
+| Topic | Decision |
+|---|---|
+| Hosting | Your existing Team site (you're the Owner). App as a tab in a new **standard** channel |
+| Admin access | You (and Team Owners) see everything. In-app "All projects" view for `MR_Admins` |
+| File transfer | One Word document per sprint, emailed to yourself. Code goes in plain-text boxes inside it |
+| Deletion | "MR Contribute (no delete)" level plus Archive in the app *(default, change if you disagree)* |
+| Reports | Option A: the PDF goes in the user's own OneDrive *(default, change if you disagree)* |
+| Repeat engagement | Counted when the user **opens** the project on a different day within 14 days *(default)* |
 
-**Q2 – Site access for participants.** The app only works if every participant is a site Member. Options:
-- **(a)** Add *Everyone except external users* to Members, with the no-delete level. This scales with zero admin effort, but many DoD tenants disable it.
-- **(b)** An M365 or security group that you add people to. This gives you a roster but adds friction to "self-guided".
-- **(c)** Site access requests turned on, with you approving each one. Most friction.
+### Still open (none of these block Sprint 1; I'll build with the default shown)
+**Q1 – Environment.** Default environment unless your admins gave you a dedicated one. *Default: build in the default environment.*
 
-  I recommend **(a)** if your tenant allows it, otherwise **(b)**.
+**Q2 – Who are participants, and how do they get the app?** Two separate permissions are needed:
+- **The lists:** the "MR Participants" SharePoint group. You can put *Everyone except external users* in it if your tenant allows that, or add people yourself. You manage this group without needing IT.
+- **The app itself:** Power Apps can only be shared with **people, Entra security groups or M365 groups**, not SharePoint groups. Many DoD tenants block sharing with "Everyone".
+- *Default: I'll write both paths (share with Everyone, or paste a list of attendee emails into the Share box after each PDC session).*
 
-**Q3 – Report storage.** **Option A** (the user's own OneDrive, flow runs as the user. Recommended: simplest and most private) or **Option B** (MR_Reports library, flow runs as the admin, with per-file grants)? Choose B only if the admin genuinely needs to read participants' PDFs.
-
-**Q4 – Admin notifications.** Should notifications go to **one person**, a **distribution list or shared mailbox**, or a **Teams channel** (the admin team's)? Is there a second admin I should design in as co-owner?
-
-**Q5 – Deletion.** Agree with the custom **"MR Contribute (no delete)"** level plus in-app Archive, with deletion only on request to the admin?
-
-**Q6 – Repeat engagement definition (not blocking, I'll use the default).** The default is: *the owner **opens** the project in the app on a different local calendar day within 14 days of its creation.* The stricter alternative is *makes a change* on a different day. Opening is a better measure of "came back to it", but if you'd prefer the stricter version, say so.
+**Q4 – Admin notifications.** *Default: email to you, plus a post in your new Mission Ready channel*, so other admins in the Team see coaching requests. Tell me if you'd rather have email only, or a second admin.
 
 ---
 
