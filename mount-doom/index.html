@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Road to Mount Doom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet walking journal, sibling to The Artisan's Path: earned miles, ticked off by hand.
+   IDEA: a hand-drawn travel map from the Shire to Mordor, with each walker as a marker on the road.
+   PICTURE: the map itself — green hills left, the Misty Mountains, the Great River, Mount Doom glowing right.
+   COLOUR and TYPE: the same forest-night greens, cream ink, ring-gold for you, ember for Mordor. Roboto Condensed + Roboto.
+   LAYOUT: hero map first, then stats, log, fellowship and milestones; two columns on desktop, one on phones. */
+:root{color-scheme:dark;--bg:#191c1a;--card:#22302a;--node:#2a3a31;--line:#4c5d50;--ink:#e9dcc2;--muted:#b9ad95;--gold:#e0b65a;--ember:#e0693a;--sage:#a3b98a;--river:#8ea8b6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(12px,3vw,32px)}
+h1,h2,h3{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:700;margin:0;line-height:1.1}
+button,input{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+.hero{background:linear-gradient(#2a3d33,#22302a 70%);border-radius:22px;padding:24px clamp(16px,4vw,40px) 26px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+h1{font-size:clamp(32px,5.5vw,50px);text-wrap:balance}
+.who{color:var(--gold);font:700 clamp(18px,2.6vw,24px) "Roboto Condensed",sans-serif}
+.map{display:block;width:100%;height:auto;margin:16px 0 6px}
+.map text{font:600 19px "Roboto Condensed",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#1d2a23;stroke-width:5px}
+.map .rg{fill:#8d9a86;stroke-width:0;font-size:15px;letter-spacing:.25em;font-style:italic}
+.where{text-align:center;color:var(--muted);margin:0}
+.where b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.stats small{display:block;color:var(--muted);font-size:14px}
+.stats strong{font:700 clamp(24px,4vw,36px)/1.2 "Roboto Condensed",sans-serif;white-space:nowrap}
+.bar{height:10px;background:#3d4f43;border-radius:9px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold) 60%,var(--ember));border-radius:9px;transition:width .5s ease}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.card{background:var(--card);border-radius:20px;padding:20px}
+.card>h2{font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+form{display:grid;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+label{display:grid;gap:4px;color:var(--muted);font-size:14px}
+.opt{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px;cursor:pointer}
+.opt input{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
+input{background:#18201b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+.btn{background:#2a3a31;border:1px solid var(--line);border-radius:10px;padding:10px 18px;min-height:44px}
+.btn:hover{background:#34473b}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#22200f;font-weight:500}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.danger{border-color:#7a5a4a}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.end{justify-content:flex-end}
+
+.log{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.log li{display:flex;align-items:center;gap:10px;background:var(--node);border-radius:10px;padding:6px 6px 6px 12px}
+.log .d{flex:1}
+.log .n{font-weight:500;white-space:nowrap;text-align:right}
+.log .x{background:none;border:0;color:var(--muted);min-width:40px;min-height:40px;border-radius:8px}
+.log .x:hover{color:var(--ink);background:#34473b}
+.empty{color:var(--muted);font-style:italic;margin:14px 0 0}
+
+.fel{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fel li{background:var(--node);border-radius:14px;padding:12px 14px;border:1.5px solid transparent}
+.fel li.me{border-color:var(--gold)}
+.fel .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fel .nm{font:700 19px "Roboto Condensed",sans-serif}
+.fel .fr{color:var(--gold);font-size:14px}
+.fel .mi{margin-left:auto;white-space:nowrap}
+.fel .at{color:var(--muted);font-size:14px}
+.fel .bar{height:6px;margin-top:8px}
+
+.miles{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:24px}
+.miles li{break-inside:avoid;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid #2f3e35}
+.miles .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #6c7a6d;margin-top:3px}
+.miles .on .dot{background:var(--gold);border-color:var(--gold)}
+.miles .next .dot{border-color:var(--gold);box-shadow:0 0 0 4px #e0b65a33}
+.miles h3{font-size:18px}
+.miles p{grid-column:2/4;margin:0;color:var(--muted);font-size:15px}
+.miles .m{color:var(--muted);font-size:14px;white-space:nowrap}
+.miles .on .m{color:var(--gold)}
+.section{margin-top:18px}
+footer{color:var(--muted);font-size:14px;padding:16px 0 30px}
+#notice button{margin-left:8px}
+
+dialog{background:#22302a;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(520px,92vw)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:22px;margin-bottom:8px}
+dialog textarea{width:100%;min-height:150px;background:#18201b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace}
+
+@keyframes glow{50%{opacity:.45}}
+.lava{animation:glow 3s ease-in-out infinite}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.map .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="head"><h1>The Road to Mount Doom</h1><span class="who" id="who"></span></div>
+    <svg class="map" id="map" viewBox="0 0 1000 430" role="img" aria-label="Map of the journey from the Shire to Mount Doom with each walker's position"></svg>
+    <p class="where" id="where"></p>
+    <div class="stats">
+      <div><small>Miles walked</small><strong id="sMiles">0</strong></div>
+      <div><small>Total steps</small><strong id="sSteps">0</strong></div>
+      <div><small>Next stop</small><strong id="sNext">—</strong></div>
+      <div><small>At this pace</small><strong id="sEta">—</strong></div>
+    </div>
+    <div class="bar"><i id="overall"></i></div>
+  </header>
+
+  <div class="grid">
+    <section class="card" id="mine"></section>
+    <section class="card">
+      <h2>The fellowship</h2>
+      <p class="sub" id="felNote">Everyone walking this road, in the order they set out.</p>
+      <ul class="fel" id="fel"></ul>
+    </section>
+  </div>
+
+  <section class="card section">
+    <h2>Milestones</h2>
+    <p class="sub">Distances are approximate, from Bag End along the road Frodo took. 1,779 miles in all.</p>
+    <ul class="miles" id="miles"></ul>
+  </section>
+
+  <div class="row" style="margin-top:18px">
+    <button class="btn" id="copy">Copy backup</button>
+    <button class="btn" id="import">Import backup</button>
+    <button class="btn danger" id="leave" hidden>Leave the journey</button>
+  </div>
+  <footer><span id="notice" role="status">Your journey is saved on this device.</span>
+  <p>An unofficial fan tracker. The map is a schematic, not geography, and distances along the route are estimates.</p></footer>
+</main>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgText"></p>
+  <textarea id="dlgArea" hidden></textarea>
+  <div class="row end"><button class="btn" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">OK</button></div>
+</dialog>
+
+<script>
+{
+const STOPS=[
+ [0,'Bag End','The round green door in Hobbiton. The journey begins.',50,360],
+ [20,'Woody End','Elves pass in the night, and Black Riders are on the road.',85,345],
+ [45,'Bucklebury Ferry','Across the Brandywine, a step ahead of a rider.',115,350],
+ [60,'The Old Forest','Trees that do not care for travellers.',140,325],
+ [85,'Barrow-downs','Fog, cold standing stones and old graves.',165,305],
+ [135,'Bree','An inn, a careless song, and a stranger called Strider.',200,292],
+ [190,'Midgewater Marshes','Midges, mud and nowhere dry to sleep.',240,272],
+ [237,'Weathertop','A ruined watchtower on a bare hill. A blade in the dark.',275,248],
+ [305,'The Last Bridge','The road crosses the Hoarwell into wild country.',315,232],
+ [400,'The Trollshaws','Three trolls, long since turned to stone.',350,205],
+ [450,'Ford of Bruinen','The river rises against the Nine.',382,186],
+ [458,'Rivendell','Rest, healing, and a council of many peoples.',398,168],
+ [640,'Hollin','Quiet ruins, and crows that are not just crows.',440,195],
+ [680,'Caradhras','The mountain sends snow and turns the company back.',468,150],
+ [740,'West-gate of Moria','A hidden door that opens to a word of friendship.',494,188],
+ [780,'Bridge of Khazad-dûm','Shadow and flame in the deep.',520,203],
+ [835,'Mirrormere','Dimrill Dale, and a still, cold lake.',548,220],
+ [920,'Caras Galadhon','The golden wood of Lothlórien.',588,252],
+ [1100,'The Brown Lands','Down the Great River by elven boat.',652,300],
+ [1260,'The Argonath','Two great stone kings guard the river.',700,330],
+ [1300,'Amon Hen','The fellowship breaks. Frodo and Sam go east alone.',728,322],
+ [1350,'Emyn Muil','A maze of sharp rock, and Gollum close behind.',758,298],
+ [1440,'The Dead Marshes','Lights in the pools. Do not follow them.',792,265],
+ [1530,'The Black Gate','Shut and guarded. The long way round, south.',830,218],
+ [1610,'Henneth Annûn','A hidden refuge behind a waterfall in Ithilien.',820,300],
+ [1680,'The Cross-roads','A fallen stone king, crowned with flowers.',850,338],
+ [1715,'Stairs of Cirith Ungol','Steps without end up the mountain wall.',878,305],
+ [1725,"Shelob's Lair",'Darkness that clings.',893,288],
+ [1730,'Tower of Cirith Ungol','Sam to the rescue.',903,268],
+ [1755,'Plateau of Gorgoroth','Ash, thirst and the last of the waybread.',925,232],
+ [1779,'Mount Doom','The Cracks of Doom. The journey is done.',950,180]
+];
+const TOTAL=1779,LABELS={0:['The Shire',-10,40],5:['Bree',-20,30],7:['Weathertop',-40,-18],11:['Rivendell',-60,-20],14:['Moria',-10,40],17:['Lothlórien',-30,38],20:['Amon Hen',-50,40],23:['Black Gate',-60,-18],30:['Mount Doom',-60,-60]};
+const KEY='road-to-mount-doom-v1',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const niceDay=s=>parseDay(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:parseDay(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+const note=(t,undo)=>{const n=$('notice');n.textContent=t;if(undo){const b=document.createElement('button');b.className='btn sm';b.textContent='Undo';b.onclick=undo;n.append(b)}};
+
+let me=blank(),uid=null,ref=null,cloud=false,others=[],writing=false,queued=false,showAll=false;
+function blank(){return{name:'',joined:0,spm:2000,log:{},updatedAt:0}}
+function clean(o){
+  if(!o||typeof o!=='object')throw Error('Invalid journey');
+  const log={};
+  for(const[k,v]of Object.entries(o.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isInteger(v)&&v>0&&v<=300000)log[k]=v;
+  const spm=Number.isFinite(+o.spm)&&+o.spm>=500&&+o.spm<=5000?Math.round(+o.spm):2000;
+  return{name:String(o.name||'').trim().slice(0,40),joined:+o.joined||0,spm,log,updatedAt:+o.updatedAt||0};
+}
+const steps=w=>Object.values(w.log).reduce((a,b)=>a+b,0);
+const milesOf=w=>Math.min(TOTAL,steps(w)/w.spm);
+const stopAt=m=>{let i=0;while(i<STOPS.length-1&&STOPS[i+1][0]<=m)i++;return i};
+
+try{const raw=localStorage.getItem(KEY);if(raw)me=clean(JSON.parse(raw))}catch(e){note('Saved journey could not be loaded. Import a backup if you have one.')}
+
+// ---------- map ----------
+const P=STOPS.map(s=>[s[3],s[4]]);
+function seg(i){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  return[p1,[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6],p2]}
+function bez(s,t){const u=1-t;return[0,1].map(k=>u*u*u*s[0][k]+3*u*u*t*s[1][k]+3*u*t*t*s[2][k]+t*t*t*s[3][k])}
+function posAt(m){const i=stopAt(m);if(i>=STOPS.length-1)return P[P.length-1];return bez(seg(i),(m-STOPS[i][0])/(STOPS[i+1][0]-STOPS[i][0]))}
+const fullPath='M'+P[0]+STOPS.slice(1).map((_,i)=>{const s=seg(i);return'C'+s[1]+' '+s[2]+' '+s[3]}).join('');
+function walked(m){const pts=[];for(let i=0;i<STOPS.length-1&&STOPS[i][0]<m;i++){const s=seg(i),end=Math.min(1,(m-STOPS[i][0])/(STOPS[i+1][0]-STOPS[i][0]));for(let k=0;k<=12;k++)pts.push(bez(s,end*k/12))}return pts.length?'M'+pts.map(p=>p.map(v=>v.toFixed(1))).join('L'):''}
+const peaks=(x0,x1,y,h,n,fill)=>Array.from({length:n},(_,i)=>{const x=x0+(x1-x0)*i/(n-1),hh=h*(.7+.3*Math.sin(i*2.3)**2);return`<path d="M${x-26} ${y}L${x} ${y-hh}L${x+26} ${y}Z" fill="${fill}"/><path d="M${x} ${y-hh}L${x+7} ${y-hh+14}L${x-3} ${y-hh+10}Z" fill="#e9dcc2" opacity=".55"/>`}).join('');
+const SCENE=`<defs><radialGradient id="g"><stop offset="0" stop-color="#e0693a" stop-opacity=".75"/><stop offset="1" stop-color="#e0693a" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x1="0" x2="1"><stop offset=".55" stop-color="#2a3d33" stop-opacity="0"/><stop offset="1" stop-color="#3a1f19" stop-opacity=".8"/></linearGradient></defs>
+<rect width="1000" height="430" rx="14" fill="#1f2b25"/><rect width="1000" height="430" rx="14" fill="url(#sky)"/>
+<g fill="#33503f"><ellipse cx="70" cy="395" rx="110" ry="40"/><ellipse cx="170" cy="410" rx="120" ry="34"/><ellipse cx="30" cy="350" rx="60" ry="26" fill="#2f4a3a"/></g>
+<g fill="#2c4636">${Array.from({length:9},(_,i)=>`<circle cx="${120+i*13}" cy="${312+Math.sin(i)*8}" r="11"/>`).join('')}</g>
+<path d="M610 40 C600 120 640 180 630 240 S690 330 700 360 S720 410 730 430" fill="none" stroke="#8ea8b6" stroke-width="4" opacity=".55"/>
+<g>${peaks(420,520,190,70,6,'#3b4a42')}</g>
+<g>${peaks(860,990,140,45,5,'#3a2c27')}${peaks(870,990,370,40,5,'#3a2c27')}</g>
+<g class="lbl"><text class="rg" x="70" y="60">ERIADOR</text><text class="rg" x="410" y="70">MISTY MOUNTAINS</text><text class="rg" x="640" y="400">ROHAN</text><text class="rg" x="855" y="418">MORDOR</text></g>
+<circle cx="950" cy="165" r="70" fill="url(#g)" class="lava"/>
+<path d="M905 200L940 140h20l35 60Z" fill="#4a2a22"/><path d="M940 140h20l-6 14-8-6-6 10Z" fill="#e0693a"/>
+<path d="${fullPath}" fill="none" stroke="#e9dcc2" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>`;
+
+function drawMap(walkers){
+  const mm=milesOf(me);
+  const dots=STOPS.map((s,i)=>`<circle cx="${s[3]}" cy="${s[4]}" r="${LABELS[i]?5:3}" fill="${s[0]<=mm&&me.name?'#e0b65a':'#1f2b25'}" stroke="#e9dcc2" stroke-width="1.2"><title>${esc(s[1])} · ${fmt(s[0])} mi</title></circle>`).join('');
+  const lbls=Object.entries(LABELS).map(([i,[t,dx,dy]])=>`<text class="lbl" x="${STOPS[i][3]+dx}" y="${STOPS[i][4]+dy}">${t}</text>`).join('');
+  const seen={};
+  const marks=walkers.slice().sort((a,b)=>(a.isMe)-(b.isMe)).map(w=>{
+    const[x,y]=posAt(milesOf(w)),key=Math.round(x/14)+','+Math.round(y/14),k=seen[key]=(seen[key]||0)+1,yy=y-26-(k-1)*24;
+    return`<g><title>${esc(w.title)} · ${fmt(milesOf(w))} miles</title><line x1="${x}" y1="${y}" x2="${x}" y2="${yy+11}" stroke="${w.isMe?'#e0b65a':'#e9dcc2'}" stroke-width="1.5"/>
+    <circle cx="${x}" cy="${yy}" r="12" fill="${w.isMe?'#22200f':'#2a3a31'}" stroke="${w.isMe?'#e0b65a':'#e9dcc2'}" stroke-width="${w.isMe?4:2}"/>
+    <text x="${x}" y="${yy+5}" text-anchor="middle" style="font-size:14px;stroke-width:0;fill:${w.isMe?'#e0b65a':'#e9dcc2'}">${w.num}</text></g>`}).join('');
+  $('map').innerHTML=SCENE+(me.name?`<path d="${walked(mm)}" fill="none" stroke="#e0b65a" stroke-width="4" stroke-linecap="round"/>`:'')+dots+lbls+marks;
+}
+
+// ---------- render ----------
+function fellowship(){
+  const list=cloud?others.filter(w=>w.id!==uid).map(w=>({...w,isMe:false})):[];
+  if(me.name)list.push({...me,id:uid,isMe:true});
+  list.sort((a,b)=>a.joined-b.joined);
+  list.forEach((w,i)=>{w.num=i+1;w.frodo=i?'Frodo '+(i+1):'Frodo';w.title=w.frodo+' · '+w.name});
+  return list;
+}
+function reachedDates(w){
+  const out={},days=Object.keys(w.log).sort();let s=0,i=0;
+  for(const d of days){s+=w.log[d];while(i<STOPS.length&&STOPS[i][0]<=s/w.spm){out[i]=d;i++}}
+  return out;
+}
+function render(){
+  const fel=fellowship(),mine=fel.find(w=>w.isMe),m=milesOf(me),st=steps(me),i=stopAt(m),nx=STOPS[i+1];
+  drawMap(fel);
+  $('who').textContent=mine?mine.title:'';
+  $('sMiles').textContent=me.name?fmt(m)+' / '+fmt(TOTAL):'0';
+  $('sSteps').textContent=fmt(st);
+  $('overall').style.width=(m/TOTAL*100)+'%';
+  if(!me.name)$('where').innerHTML='Set out below to put your marker on the road.';
+  else if(!nx)$('where').innerHTML='<b>You have reached Mount Doom.</b> The Ring is destroyed. Well walked.';
+  else $('where').innerHTML=`Near <b>${esc(STOPS[i][1])}</b> · ${fmt((nx[0]-m)*me.spm)} steps to ${esc(nx[1])}`;
+  $('sNext').textContent=nx?fmt(nx[0]-m)+' mi':'Arrived';
+  // pace over calendar days since first entry
+  const days=Object.keys(me.log).sort();
+  if(days.length&&nx){
+    const span=Math.max(1,Math.round((parseDay(today())-parseDay(days[0]))/864e5)+1),perDay=m/span;
+    const left=Math.ceil((TOTAL-m)/perDay),eta=new Date();eta.setDate(eta.getDate()+left);
+    $('sEta').textContent=perDay>0?eta.toLocaleDateString(undefined,{month:'short',year:'numeric'}):'—';
+    $('sEta').title=`${perDay.toFixed(1)} miles a day on average · about ${fmt(left)} days to go`;
+  }else{$('sEta').textContent=nx?'—':'Done';$('sEta').title=''}
+  $('leave').hidden=!me.name;
+  renderMine();
+  // fellowship
+  $('fel').innerHTML=fel.length?fel.map(w=>{const wm=milesOf(w),wi=stopAt(wm);
+    return`<li class="${w.isMe?'me':''}"><div class="top"><span class="nm">${esc(w.name)}</span><span class="fr">${w.frodo}${w.isMe?' · you':''}</span><span class="mi">${fmt(wm)} mi</span></div>
+    <div class="at">${wm>=TOTAL?'Reached Mount Doom':'Near '+esc(STOPS[wi][1])} · ${fmt(steps(w))} steps</div><div class="bar"><i style="width:${wm/TOTAL*100}%"></i></div></li>`}).join('')
+    :'<li>No one has set out yet.</li>';
+  $('felNote').textContent=cloud?'Everyone walking this road, in the order they set out. Share this page and each person who opens it can join as the next Frodo.'
+    :'Shared journeys work when this page is opened on Claude. Here, only your own journey is kept, on this device.';
+  // milestones
+  const got=me.name?reachedDates(me):{};
+  $('miles').innerHTML=STOPS.map((s,k)=>`<li class="${got[k]?'on':k===i+1&&me.name?'next':''}"><span class="dot"></span><h3>${esc(s[1])}</h3><span class="m">${got[k]&&k?niceDay(got[k]):fmt(s[0])+' mi'}</span><p>${esc(s[2])}</p></li>`).join('');
+}
+function renderMine(){
+  const box=$('mine'),editing=box.querySelector('#fSteps')&&document.activeElement&&box.contains(document.activeElement);
+  if(!me.name){
+    if(box.querySelector('#join'))return;
+    box.innerHTML=`<h2>Set out from Bag End</h2><p class="sub">Add your name to join the journey. Every step you log moves your marker toward Mount Doom.</p>
+    <form id="join"><div class="fields"><label>Your name<input id="jName" maxlength="40" required autocomplete="nickname"></label>
+    <label>Steps per mile<input id="jSpm" type="number" min="500" max="5000" value="2000" inputmode="numeric"></label></div>
+    <p class="sub" style="margin:0">About 2,000 steps make a mile for most walkers; use your tracker's figure if you know it.</p>
+    <div class="row"><button class="btn go">Begin the journey</button></div></form>`;
+    return;
+  }
+  if(editing)return renderLog();
+  box.innerHTML=`<h2>Log your steps</h2><p class="sub">Enter steps from your phone or watch. Choose whether they replace that day's total or add to it.</p>
+  <form id="logf"><div class="fields"><label>Day<input id="fDay" type="date" max="${today()}" value="${today()}" required></label>
+  <label>Steps that day<input id="fSteps" type="number" min="0" max="300000" inputmode="numeric" placeholder="e.g. 8500" required></label></div>
+  <div class="row"><label class="opt"><input type="checkbox" id="fAdd"> Add to the day's total</label></div>
+  <div class="row"><button class="btn go">Log steps</button><span class="sub" id="today" style="margin:0"></span></div></form>
+  <ul class="log" id="log"></ul>
+  <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--muted)">Settings</summary>
+  <form id="setf" style="margin-top:12px"><div class="fields"><label>Your name<input id="sName" maxlength="40" required value="${esc(me.name)}"></label>
+  <label>Steps per mile<input id="sSpm" type="number" min="500" max="5000" value="${me.spm}" inputmode="numeric"></label></div>
+  <div class="row"><button class="btn">Save settings</button></div></form></details>`;
+  renderLog();
+}
+function renderLog(){
+  const days=Object.keys(me.log).sort().reverse(),shown=showAll?days:days.slice(0,10);
+  $('today').textContent=me.log[today()]?'Today: '+fmt(me.log[today()])+' steps':'Nothing logged today yet';
+  $('log').innerHTML=days.length?shown.map(d=>`<li><span class="d">${niceDay(d)}</span><span class="n">${fmt(me.log[d])}</span>
+    <button class="x" data-edit="${d}" aria-label="Edit ${d}" title="Edit">✎</button><button class="x" data-del="${d}" aria-label="Delete ${d}" title="Delete">✕</button></li>`).join('')
+    +(days.length>10?`<li style="background:none;padding:0"><button class="btn sm" id="more">${showAll?'Show fewer':'Show all '+days.length+' days'}</button></li>`:'')
+    :'<li style="background:none;padding:0" class="empty">No steps logged yet. Your first entry moves you off the doorstep.</li>';
+}
+
+// ---------- saving ----------
+function save(msg){
+  me.updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}
+  note(msg||(cloud?'Saved and shared with the fellowship.':'Saved on this device. Copy a backup for safekeeping.'));
+  push();render();
+}
+async function push(){
+  if(!ref||!me.name)return;
+  if(writing){queued=true;return}
+  writing=true;
+  try{await ref.set(me)}catch(e){note('Saved on this device; sharing failed. It will retry on your next change.')}
+  writing=false;if(queued){queued=false;push()}
+}
+
+// ---------- events ----------
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='join'){const n=$('jName').value.trim();if(!n)return;me={...me,name:n.slice(0,40),spm:clean({spm:$('jSpm').value}).spm,joined:Date.now()};save('Welcome, '+n+'. The road goes ever on.')}
+  if(f.id==='logf'){
+    const d=$('fDay').value,n=Math.round(+$('fSteps').value);
+    if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today()||!(n>=0&&n<=300000))return note('Enter a past date and a step count up to 300,000.');
+    const before=stopAt(milesOf(me));
+    const add=$('fAdd').checked,total=add?(me.log[d]||0)+n:n;
+    if(total>300000)return note('That would be more than 300,000 steps in one day.');
+    if(total)me.log[d]=total;else delete me.log[d];
+    const after=stopAt(milesOf(me));
+    save(after>before?'You reached '+STOPS[after][1]+'!':(add?'Added '+fmt(n)+' steps to ':'Logged '+fmt(total)+' steps for ')+niceDay(d)+'.');
+    $('fSteps').value='';
+  }
+  if(f.id==='setf'){const n=$('sName').value.trim();if(!n)return;me.name=n.slice(0,40);me.spm=clean({spm:$('sSpm').value}).spm;save('Settings saved.')}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='more'){showAll=!showAll;renderLog();return}
+  if(b.dataset.edit){$('fAdd').checked=false;$('fDay').value=b.dataset.edit;$('fSteps').value=me.log[b.dataset.edit];$('fSteps').focus();return}
+  if(b.dataset.del){const d=b.dataset.del,v=me.log[d];delete me.log[d];save('Removed '+niceDay(d)+'.');note('Removed '+fmt(v)+' steps from '+niceDay(d)+'.',()=>{me.log[d]=v;save('Restored.')})}
+});
+
+function ask(title,text,{ok='OK',cancel='Cancel',area=null,readonly=false}={}){
+  return new Promise(res=>{
+    const d=$('dlg');$('dlgTitle').textContent=title;$('dlgText').textContent=text;
+    const ta=$('dlgArea');ta.hidden=area===null;ta.value=area||'';ta.readOnly=readonly;
+    $('dlgYes').textContent=ok;$('dlgNo').textContent=cancel;$('dlgNo').hidden=!cancel;
+    const finish=v=>{d.close();$('dlgYes').onclick=$('dlgNo').onclick=d.oncancel=null;res(v)};
+    $('dlgYes').onclick=()=>finish(area===null?true:ta.value);
+    $('dlgNo').onclick=()=>finish(false);
+    d.oncancel=e=>{e.preventDefault();finish(false)};
+    d.showModal();(area===null?$('dlgYes'):ta).focus();
+  });
+}
+const backup=()=>JSON.stringify({version:1,journey:me},null,2);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());note('Backup copied to the clipboard.')}catch(e){ask('Your backup','Copy this text and keep it somewhere safe.',{area:backup(),readonly:true,ok:'Done',cancel:''})}};
+$('import').onclick=async()=>{
+  const v=await ask('Import backup','Paste a backup below. It replaces your current journey.',{area:'',ok:'Import'});
+  if(!v||!v.trim())return;
+  try{const data=JSON.parse(v);if(data.version!==1)throw Error('Unsupported backup version');const next=clean(data.journey);if(!next.name)throw Error('The backup has no name');
+    me={...next,joined:me.joined||next.joined||Date.now()};save('Backup imported.')}catch(err){ask('Could not import',err.message,{cancel:''})}
+};
+$('leave').onclick=async()=>{
+  if(!await ask('Leave the journey?','This deletes your name and step log'+(cloud?' for everyone in the fellowship':'')+'. Copy a backup first if you might want it back.',{ok:'Leave'}))return;
+  me=blank();try{localStorage.removeItem(KEY)}catch(e){}
+  if(ref)try{await ref.delete()}catch(e){}
+  note('You have left the road. Your marker is gone.');render();
+};
+
+render();
+
+// ---------- shared fellowship (when hosted on Claude) ----------
+if(window.claude?.use){(async()=>{
+  try{
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    uid=user&&await user.id();
+    if(!db||!uid)return;
+    const col=db.collection('walkers');let first=true;
+    const timer=setTimeout(()=>{if(first)note('Saved on this device. The fellowship is not reachable yet.')},10000);
+    col.onSnapshot(snap=>{
+      if(snap.metadata?.fromCache&&first)return;
+      clearTimeout(timer);
+      const docs=[];
+      for(const d of snap.docs||[]){try{const w=clean(d.data());if(w.name)docs.push({...w,id:d.id})}catch(e){}}
+      others=docs;
+      const mineDoc=docs.find(w=>w.id===uid);
+      if(first){
+        first=false;cloud=true;ref=db.doc('walkers/'+uid);
+        if(mineDoc&&mineDoc.updatedAt>me.updatedAt){me=mineDoc;delete me.id;try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}}
+        else if(me.name&&(!mineDoc||mineDoc.updatedAt<me.updatedAt))push();
+        note(me.name?'Walking with the fellowship.':'Add your name to join the fellowship.');
+      }else if(mineDoc&&!snap.metadata?.hasPendingWrites&&mineDoc.updatedAt>me.updatedAt){me=mineDoc;delete me.id;try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}}
+      render();
+    },()=>{clearTimeout(timer);note('Saved on this device only (the fellowship is unavailable).')});
+  }catch(e){}
+})()}
+}
+</script>
+</body>
+</html>
