@@ -45,7 +45,7 @@ form{display:grid;gap:12px}
 label{display:grid;gap:4px;color:var(--muted);font-size:14px}
 .opt{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px;cursor:pointer}
 .opt input{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
-input{background:#18201b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+input,select{background:#18201b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
 .btn{background:#2a3a31;border:1px solid var(--line);border-radius:10px;padding:10px 18px;min-height:44px}
 .btn:hover{background:#34473b}
 .btn.go{background:var(--gold);border-color:var(--gold);color:#22200f;font-weight:500}
@@ -190,20 +190,25 @@ const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 const niceDay=s=>parseDay(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:parseDay(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
 const note=(t,undo)=>{const n=$('notice');n.textContent=t;if(undo){const b=document.createElement('button');b.className='btn sm';b.textContent='Undo';b.onclick=undo;n.append(b)}};
 
-let me=blank(),uid=null,ref=null,cloud=false,others=[],writing=false,queued=false,showAll=false;
+let me=blank(),uid=null,ref=null,DB=null,cloud=false,owner=false,others=[],active='me',writing=false,queued=false,showAll=false;
+const CKEY='road-to-mount-doom-companions-v1';
+const canManage=()=>!cloud||owner;
+const cur=()=>active==='me'?me:(others.find(w=>w.id===active&&w.companion)||me);
 function blank(){return{name:'',joined:0,spm:2000,log:{},updatedAt:0}}
 function clean(o){
   if(!o||typeof o!=='object')throw Error('Invalid journey');
   const log={};
   for(const[k,v]of Object.entries(o.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isInteger(v)&&v>0&&v<=300000)log[k]=v;
   const spm=Number.isFinite(+o.spm)&&+o.spm>=500&&+o.spm<=5000?Math.round(+o.spm):2000;
-  return{name:String(o.name||'').trim().slice(0,40),joined:+o.joined||0,spm,log,updatedAt:+o.updatedAt||0};
+  return{name:String(o.name||'').trim().slice(0,40),joined:+o.joined||0,spm,log,updatedAt:+o.updatedAt||0,companion:!!o.companion};
 }
 const steps=w=>Object.values(w.log).reduce((a,b)=>a+b,0);
 const milesOf=w=>Math.min(TOTAL,steps(w)/w.spm);
 const stopAt=m=>{let i=0;while(i<STOPS.length-1&&STOPS[i+1][0]<=m)i++;return i};
 
 try{const raw=localStorage.getItem(KEY);if(raw)me=clean(JSON.parse(raw))}catch(e){note('Saved journey could not be loaded. Import a backup if you have one.')}
+try{others=(JSON.parse(localStorage.getItem(CKEY)||'[]')||[]).map(w=>({...clean(w),companion:true,id:String(w.id)})).filter(w=>w.name&&/^c-[a-z0-9]+$/.test(w.id))}catch(e){others=[]}
+const keepComps=()=>{if(!cloud)try{localStorage.setItem(CKEY,JSON.stringify(others))}catch(e){}};
 
 // ---------- map ----------
 const P=STOPS.map(s=>[s[3],s[4]]);
@@ -242,7 +247,7 @@ function drawMap(walkers){
 
 // ---------- render ----------
 function fellowship(){
-  const list=cloud?others.filter(w=>w.id!==uid).map(w=>({...w,isMe:false})):[];
+  const list=others.filter(w=>w.id!==uid).map(w=>({...w,isMe:false}));
   if(me.name)list.push({...me,id:uid,isMe:true});
   list.sort((a,b)=>a.joined-b.joined);
   list.forEach((w,i)=>{w.num=i+1;w.frodo=i?'Frodo '+(i+1):'Frodo';w.title=w.frodo+' · '+w.name});
@@ -276,11 +281,11 @@ function render(){
   renderMine();
   // fellowship
   $('fel').innerHTML=fel.length?fel.map(w=>{const wm=milesOf(w),wi=stopAt(wm);
-    return`<li class="${w.isMe?'me':''}"><div class="top"><span class="nm">${esc(w.name)}</span><span class="fr">${w.frodo}${w.isMe?' · you':''}</span><span class="mi">${fmt(wm)} mi</span></div>
+    return`<li class="${w.isMe?'me':''}"><div class="top"><span class="nm">${esc(w.name)}</span><span class="fr">${w.frodo}${w.isMe?' · you':w.companion?' · companion':''}</span><span class="mi">${fmt(wm)} mi</span></div>
     <div class="at">${wm>=TOTAL?'Reached Mount Doom':'Near '+esc(STOPS[wi][1])} · ${fmt(steps(w))} steps</div><div class="bar"><i style="width:${wm/TOTAL*100}%"></i></div></li>`}).join('')
     :'<li>No one has set out yet.</li>';
   $('felNote').textContent=cloud?'Everyone walking this road, in the order they set out. Share this page and each person who opens it can join as the next Frodo.'
-    :'Shared journeys work when this page is opened on Claude. Here, only your own journey is kept, on this device.';
+    :'Shared journeys work when this page is opened on Claude. Here, your journey and any companions you add are kept on this device.';
   // milestones
   const got=me.name?reachedDates(me):{};
   $('miles').innerHTML=STOPS.map((s,k)=>`<li class="${got[k]?'on':k===i+1&&me.name?'next':''}"><span class="dot"></span><h3>${esc(s[1])}</h3><span class="m">${got[k]&&k?niceDay(got[k]):fmt(s[0])+' mi'}</span><p>${esc(s[2])}</p></li>`).join('');
@@ -297,28 +302,42 @@ function renderMine(){
     return;
   }
   if(editing)return renderLog();
-  box.innerHTML=`<h2>Log your steps</h2><p class="sub">Enter steps from your phone or watch. Choose whether they replace that day's total or add to it.</p>
+  const comps=canManage()?others.filter(w=>w.companion):[];
+  if(!comps.some(w=>w.id===active))active='me';
+  const w=cur();
+  box.innerHTML=`<h2>Log steps</h2><p class="sub">${w===me?'Enter steps from your phone or watch.':'Logging for '+esc(w.name)+', a companion you keep the log for.'} Choose whether they replace that day's total or add to it.</p>
+  ${comps.length?`<label style="margin-bottom:12px">Logging for<select id="fWho">${[me,...comps].map(c=>`<option value="${c===me?'me':esc(c.id)}" ${c===w?'selected':''}>${esc(c.name)}${c===me?' (you)':''}</option>`).join('')}</select></label>`:''}
   <form id="logf"><div class="fields"><label>Day<input id="fDay" type="date" max="${today()}" value="${today()}" required></label>
   <label>Steps that day<input id="fSteps" type="number" min="0" max="300000" inputmode="numeric" placeholder="e.g. 8500" required></label></div>
   <div class="row"><label class="opt"><input type="checkbox" id="fAdd"> Add to the day's total</label></div>
   <div class="row"><button class="btn go">Log steps</button><span class="sub" id="today" style="margin:0"></span></div></form>
   <ul class="log" id="log"></ul>
-  <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--muted)">Settings</summary>
-  <form id="setf" style="margin-top:12px"><div class="fields"><label>Your name<input id="sName" maxlength="40" required value="${esc(me.name)}"></label>
-  <label>Steps per mile<input id="sSpm" type="number" min="500" max="5000" value="${me.spm}" inputmode="numeric"></label></div>
-  <div class="row"><button class="btn">Save settings</button></div></form></details>`;
+  <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--muted)">Settings${w===me?'':' for '+esc(w.name)}</summary>
+  <form id="setf" style="margin-top:12px"><div class="fields"><label>Name<input id="sName" maxlength="40" required value="${esc(w.name)}"></label>
+  <label>Steps per mile<input id="sSpm" type="number" min="500" max="5000" value="${w.spm}" inputmode="numeric"></label></div>
+  <div class="row"><button class="btn">Save settings</button>${w===me?'':`<button type="button" class="btn danger" data-rm="${esc(w.id)}">Remove ${esc(w.name)}</button>`}</div></form></details>
+  ${canManage()?`<details style="margin-top:12px" ${comps.length?'':'open'}><summary style="cursor:pointer;color:var(--muted)">Companions without Claude</summary>
+  <p class="sub" style="margin:12px 0">Add a friend who doesn't use Claude. They join the fellowship as the next Frodo, and you log their steps for them.</p>
+  <form id="compf"><div class="fields"><label>Their name<input id="cName" maxlength="40" required></label>
+  <label>Steps per mile<input id="cSpm" type="number" min="500" max="5000" value="2000" inputmode="numeric"></label></div>
+  <div class="row"><button class="btn">Add companion</button></div></form></details>`:''}`;
   renderLog();
 }
 function renderLog(){
-  const days=Object.keys(me.log).sort().reverse(),shown=showAll?days:days.slice(0,10);
-  $('today').textContent=me.log[today()]?'Today: '+fmt(me.log[today()])+' steps':'Nothing logged today yet';
-  $('log').innerHTML=days.length?shown.map(d=>`<li><span class="d">${niceDay(d)}</span><span class="n">${fmt(me.log[d])}</span>
+  const w=cur(),days=Object.keys(w.log).sort().reverse(),shown=showAll?days:days.slice(0,10);
+  $('today').textContent=w.log[today()]?'Today: '+fmt(w.log[today()])+' steps':'Nothing logged today yet';
+  $('log').innerHTML=days.length?shown.map(d=>`<li><span class="d">${niceDay(d)}</span><span class="n">${fmt(w.log[d])}</span>
     <button class="x" data-edit="${d}" aria-label="Edit ${d}" title="Edit">✎</button><button class="x" data-del="${d}" aria-label="Delete ${d}" title="Delete">✕</button></li>`).join('')
     +(days.length>10?`<li style="background:none;padding:0"><button class="btn sm" id="more">${showAll?'Show fewer':'Show all '+days.length+' days'}</button></li>`:'')
     :'<li style="background:none;padding:0" class="empty">No steps logged yet. Your first entry moves you off the doorstep.</li>';
 }
 
 // ---------- saving ----------
+async function saveW(w,msg){
+  if(w===me)return save(msg);
+  w.updatedAt=Date.now();keepComps();note(msg||'Saved.');render();
+  if(cloud){const{id,...data}=w;try{await DB.doc('walkers/'+id).set(data)}catch(e){note('Could not save '+w.name+"'s steps. Only the page owner can log for companions.")}}
+}
 function save(msg){
   me.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}
@@ -340,21 +359,29 @@ document.addEventListener('submit',e=>{
   if(f.id==='logf'){
     const d=$('fDay').value,n=Math.round(+$('fSteps').value);
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today()||!(n>=0&&n<=300000))return note('Enter a past date and a step count up to 300,000.');
-    const before=stopAt(milesOf(me));
-    const add=$('fAdd').checked,total=add?(me.log[d]||0)+n:n;
+    const w=cur(),before=stopAt(milesOf(w));
+    const add=$('fAdd').checked,total=add?(w.log[d]||0)+n:n;
     if(total>300000)return note('That would be more than 300,000 steps in one day.');
-    if(total)me.log[d]=total;else delete me.log[d];
-    const after=stopAt(milesOf(me));
-    save(after>before?'You reached '+STOPS[after][1]+'!':(add?'Added '+fmt(n)+' steps to ':'Logged '+fmt(total)+' steps for ')+niceDay(d)+'.');
+    if(total)w.log[d]=total;else delete w.log[d];
+    const after=stopAt(milesOf(w));
+    saveW(w,after>before?(w===me?'You':w.name)+' reached '+STOPS[after][1]+'!':(add?'Added '+fmt(n)+' steps to ':'Logged '+fmt(total)+' steps for ')+niceDay(d)+(w===me?'.':' ('+w.name+').'));
     $('fSteps').value='';
   }
-  if(f.id==='setf'){const n=$('sName').value.trim();if(!n)return;me.name=n.slice(0,40);me.spm=clean({spm:$('sSpm').value}).spm;save('Settings saved.')}
+  if(f.id==='setf'){const n=$('sName').value.trim(),w=cur();if(!n)return;$('mine').innerHTML='';w.name=n.slice(0,40);w.spm=clean({spm:$('sSpm').value}).spm;saveW(w,'Settings saved.')}
+  if(f.id==='compf'){const n=$('cName').value.trim();if(!n)return;
+    const w={...clean({name:n,spm:$('cSpm').value}),companion:true,joined:Date.now(),id:'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+    others.push(w);active=w.id;$('mine').innerHTML='';saveW(w,n+' has joined the fellowship. You are now logging for them.')}
 });
+document.addEventListener('change',e=>{if(e.target.id==='fWho'){active=e.target.value;showAll=false;$('mine').innerHTML='';render()}});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='more'){showAll=!showAll;renderLog();return}
-  if(b.dataset.edit){$('fAdd').checked=false;$('fDay').value=b.dataset.edit;$('fSteps').value=me.log[b.dataset.edit];$('fSteps').focus();return}
-  if(b.dataset.del){const d=b.dataset.del,v=me.log[d];delete me.log[d];save('Removed '+niceDay(d)+'.');note('Removed '+fmt(v)+' steps from '+niceDay(d)+'.',()=>{me.log[d]=v;save('Restored.')})}
+  if(b.dataset.edit){$('fAdd').checked=false;$('fDay').value=b.dataset.edit;$('fSteps').value=cur().log[b.dataset.edit];$('fSteps').focus();return}
+  if(b.dataset.del){const w=cur(),d=b.dataset.del,v=w.log[d];delete w.log[d];await saveW(w);note('Removed '+fmt(v)+' steps from '+niceDay(d)+'.',()=>{w.log[d]=v;saveW(w,'Restored.')})}
+  if(b.dataset.rm){const w=others.find(x=>x.id===b.dataset.rm);if(!w||!await ask('Remove '+w.name+'?','This deletes their name and step log for everyone in the fellowship.',{ok:'Remove'}))return;
+    others=others.filter(x=>x!==w);active='me';$('mine').innerHTML='';keepComps();
+    if(cloud)try{await DB.doc('walkers/'+w.id).delete()}catch(e){note('Could not remove '+w.name+'.');return}
+    note(w.name+' has left the fellowship.');render()}
 });
 
 function ask(title,text,{ok='OK',cancel='Cancel',area=null,readonly=false}={}){
@@ -392,6 +419,7 @@ if(window.claude?.use){(async()=>{
     const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     uid=user&&await user.id();
     if(!db||!uid)return;
+    DB=db;owner=!!(await user.isOwner?.());
     const col=db.collection('walkers');let first=true;
     const timer=setTimeout(()=>{if(first)note('Saved on this device. The fellowship is not reachable yet.')},10000);
     col.onSnapshot(snap=>{
@@ -399,7 +427,7 @@ if(window.claude?.use){(async()=>{
       clearTimeout(timer);
       const docs=[];
       for(const d of snap.docs||[]){try{const w=clean(d.data());if(w.name)docs.push({...w,id:d.id})}catch(e){}}
-      others=docs;
+      others=docs;if(!others.some(w=>w.id===active))active='me';
       const mineDoc=docs.find(w=>w.id===uid);
       if(first){
         first=false;cloud=true;ref=db.doc('walkers/'+uid);

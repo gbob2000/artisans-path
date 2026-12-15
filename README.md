@@ -19,3 +19,4 @@ When the page runs as a Claude artifact, it also syncs your progress to your Cla
 
 - **On its own** (open the file or use GitHub Pages at `/artisans-path/mount-doom/`): the journey is saved in your browser. Use **Copy backup** / **Import backup** to move it between devices.
 - **As a Claude artifact:** everyone who opens the shared page can add their name and walk alongside you. The first person to join is Frodo, the next is Frodo 2, then Frodo 3, and so on. Each person can only change their own journey.
+- **Companions without Claude:** the page owner can add friends who don't use Claude under **Companions without Claude** and log their steps for them. They appear in the fellowship as the next Frodo.
