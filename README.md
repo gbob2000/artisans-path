@@ -1,6 +1,9 @@
 # The Artisan's Path
 
-A skill-tree tracker for three crafts: Photography (The Explorer), Art (The Interpreter) and Jewelry (The Metalsmith). Each craft has six levels, and you unlock them by ticking off finished work.
+A skill-tree tracker with two groups, each tree six levels deep, unlocked by ticking off finished work:
+
+- **Crafts:** Photography, Art and Jewelry, linked by cross-branch unlocks.
+- **Projects:** Graphic Novel, Genevieve (game), Star Tracker and Office, each independent.
 
 ## Use it
 

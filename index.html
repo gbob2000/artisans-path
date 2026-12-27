@@ -12,7 +12,7 @@
    PICTURE: the moon-over-mountains crest above the tracker itself.
    COLOUR and TYPE: forest-night greens; slate blue, sage and copper per craft; cream titles. Roboto Condensed + Roboto.
    LAYOUT: one column on phones as in the mockup, three branch columns side by side on desktop. */
-:root{color-scheme:dark;--bg:#191c1a;--card:#22302a;--node:#2a3a31;--node-off:#243029;--line:#4c5d50;--ink:#e9dcc2;--muted:#b9ad95;--photo:#8ea8b6;--art:#a3b98a;--jewel:#c99a72}
+:root{color-scheme:dark;--bg:#191c1a;--card:#22302a;--node:#2a3a31;--node-off:#243029;--line:#4c5d50;--ink:#e9dcc2;--muted:#b9ad95;--photo:#8ea8b6;--art:#a3b98a;--jewel:#c99a72;--novel:#cf9aa2;--game:#d8b86c;--stars:#a9b4e2;--office:#b7a994}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:auto;padding:clamp(12px,3vw,32px)}
@@ -37,6 +37,8 @@ nav button{background:none;border:0;border-radius:99px;padding:10px 22px;min-hei
 nav button[aria-pressed=true]{background:#2d302e;color:var(--ink);font-weight:500}
 nav button:hover{color:var(--ink)}
 
+.group+.group{margin-top:40px}.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 4px 14px}.ghead h2{font-size:28px}.ghead small{color:var(--muted);font-size:15px}
+.trees[style*="--cols:1"] .branch{max-width:720px;margin-inline:auto;width:100%}
 .trees{display:grid;gap:18px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));align-items:start}
 .branch{background:var(--card);border-radius:20px;padding:20px 16px 18px;--a:var(--photo)}
 .bhead{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
@@ -125,10 +127,10 @@ dialog textarea{width:100%;min-height:150px;background:#18201b;color:var(--ink);
   </header>
 
   <nav id="filters" aria-label="Filter disciplines"></nav>
-  <div class="trees" id="trees"></div>
+  <div id="trees"></div>
 
   <section class="section">
-    <h2>Cross-branch unlocks</h2>
+    <h2>Cross-branch unlocks</h2><p class="tag" style="margin:-6px 0 14px">For the three crafts. Projects stand on their own.</p>
     <div class="ach" id="achievements"></div>
   </section>
 
@@ -163,6 +165,10 @@ const I={
   camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>',
   feather:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-7 0-12 4-13 11l-1 5"/><path d="M20 4c0 7-4 12-11 12H7"/><path d="M15 9l-6 6"/></svg>',
   gem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 9 12 20l2.5-11M7 4l2.5 5L12 4l2.5 5L17 4"/></svg>',
+  panels:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 11h18M12 3v8M9 11l-2 10M15 11v10"/></svg>',
+  puzzle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19h-3.5a2 2 0 1 0-4 0H5v-3.5a2 2 0 1 0 0-4z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 11h18"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   arrow:'<svg class="arrow ARROWCLS" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M11 2v28M4 23l7 8 7-8"/></svg>'
@@ -170,8 +176,13 @@ const I={
 const branches=[
  {name:'Photography',short:'Photo',sub:'The Explorer',icon:'camera',color:'var(--photo)',levels:[['The Observer',10,'Capture 10 intentional compositions using your Canon.'],['The Lightkeeper',10,'Edit 10 unique RAW photographs.'],['The Storyteller',5,'Produce 5 portfolio-quality photographs.'],['The Printmaker',3,'Produce 3 physical prints with satisfactory colour and detail.'],['The Night Wanderer',5,'Produce 5 successful night or astrophotography images.'],['Master Explorer',3,'Curate 3 cohesive photographic collections.']]},
  {name:'Art',short:'Art',sub:'The Interpreter',icon:'feather',color:'var(--art)',levels:[['The Lineweaver',10,'Create 10 unique, quality ink drawings inspired by photographs.'],['The Colourist',10,'Complete 10 watercolour or coloured ink studies.'],['The Alchemist',5,'Create 5 finished mixed-media pieces.'],['The Block Carver',5,'Create 5 relief-printing designs using carving or laser engraving.'],['The Edition Maker',3,'Produce 3 consistent, high-quality print editions.'],['Master Interpreter',3,'Develop 3 cohesive artistic collections.']]},
- {name:'Jewelry',short:'Jewelry',sub:'The Metalsmith',icon:'gem',color:'var(--jewel)',levels:[['The Copper Apprentice',5,'Complete 5 copper cutting, filing and finishing exercises.'],['The Texture Weaver',10,'Create 10 distinct hammered, punched or stippled designs.'],['The Shaper',5,'Complete 5 wearable pendants or cuffs.'],['The Chaser',5,'Create 5 intentional chased or relief designs.'],['The Metal Artist',5,'Complete 5 pieces using advanced engraving, patina or mixed materials.'],['Master Metalsmith',3,'Develop 3 cohesive jewelry collections.']]}
+ {name:'Jewelry',short:'Jewelry',sub:'The Metalsmith',icon:'gem',color:'var(--jewel)',levels:[['The Copper Apprentice',5,'Complete 5 copper cutting, filing and finishing exercises.'],['The Texture Weaver',10,'Create 10 distinct hammered, punched or stippled designs.'],['The Shaper',5,'Complete 5 wearable pendants or cuffs.'],['The Chaser',5,'Create 5 intentional chased or relief designs.'],['The Metal Artist',5,'Complete 5 pieces using advanced engraving, patina or mixed materials.'],['Master Metalsmith',3,'Develop 3 cohesive jewelry collections.']]},
+ {name:'Graphic Novel',short:'Novel',sub:'The Chronicler',icon:'panels',color:'var(--novel)',group:'project',levels:[['The Thumbnailer',10,'Sketch 10 thumbnail page layouts that plan panel flow.'],['The Panel Smith',10,'Pencil and ink 10 finished panels.'],['The Letterer',5,'Letter 5 pages with balloons, captions and sound effects.'],['The Page Turner',5,'Complete 5 finished pages, from thumbnail to lettering.'],['The Scene Keeper',3,'Finish 3 complete scenes or chapters.'],['Master Chronicler',1,'Assemble 1 finished, readable volume.']]},
+ {name:'Genevieve',short:'Genevieve',sub:'The Game Maker',icon:'puzzle',color:'var(--game)',group:'project',levels:[['The Dreamer',5,'Write 5 design notes on the story, world, rules or feel of the game.'],['The Character Maker',5,'Design 5 characters, with art and a short description.'],['The World Builder',5,'Build 5 levels, scenes or maps.'],['The Prototyper',3,'Finish 3 playable prototypes or builds.'],['The Playtester',5,'Run 5 playtests and note what to change.'],['Master Game Maker',1,'Release 1 finished version of Genevieve.']]},
+ {name:'Star Tracker',short:'Stars',sub:'The Stargazer',icon:'star',color:'var(--stars)',group:'project',levels:[['The Aligner',5,'Polar-align the tracker successfully 5 times.'],['The Steady Hand',10,'Capture 10 sharp tracked exposures of 30 seconds or more.'],['The Deep Sky Seeker',5,'Photograph 5 different deep-sky targets.'],['The Stacker',5,'Stack and process 5 images from multiple exposures.'],['The Mosaic Maker',3,'Complete 3 wide-field panoramas or mosaics.'],['Master Stargazer',3,'Curate 3 cohesive night-sky series.']]},
+ {name:'Office',short:'Office',sub:'The Organizer',icon:'folder',color:'var(--office)',group:'project',levels:[['The Clearer',10,'Clear and reset 10 zones: a desk, drawer, shelf or bin.'],['The Sorter',10,'Sort and label 10 storage containers.'],['The File Keeper',5,'Set up 5 filing systems, paper or digital.'],['The Station Builder',3,'Set up 3 ready-to-work stations for photo, art and jewelry.'],['The Weekly Reset',10,'Complete 10 weekly reset sessions.'],['Master Organizer',3,'Keep the workspace in order for 3 months in a row.']]}
 ];
+const groups=[{key:undefined,title:'Crafts',note:'Photography, art and jewelry: linked by cross-branch unlocks.'},{key:'project',title:'Projects',note:'Independent trees, each with its own path.'}];
 const KEY='wandering-grain-path-v1',$=id=>document.getElementById(id);
 const TOTAL_SKILLS=branches.reduce((s,b)=>s+b.levels.length,0);
 let progress={},updatedAt=0,active='All',cloud=null,writing=false,queued=false;
@@ -210,9 +221,7 @@ function render(){
   $('mastered').textContent=`${mastered} / ${TOTAL_SKILLS}`;
   $('overall').style.width=(xp/total*100)+'%';
   $('filters').innerHTML=['All',...branches.map(b=>b.name)].map(n=>`<button data-filter="${n}" aria-pressed="${active===n}">${n==='All'?'All':branches.find(b=>b.name===n).short}</button>`).join('');
-  const shown=branches.filter(b=>active==='All'||active===b.name);
-  $('trees').style.setProperty('--cols',shown.length);
-  $('trees').innerHTML=shown.map(b=>{
+  const tree=b=>{
     const got=b.levels.reduce((s,_,i)=>s+count(b,i),0),cap=b.levels.reduce((s,l)=>s+l[1],0);
     return `<article class="branch" style="--a:${b.color}">
       <div class="bhead">${I[b.icon]}<div><h2>${b.name}</h2><small>${b.sub}</small></div><span class="xp">${got} / ${cap} XP</span></div>
@@ -225,13 +234,18 @@ function render(){
           <div class="ticks">${Array.from({length:l[1]},(_,j)=>`<button class="tick ${c>j?'on':''}" data-branch="${b.name}" data-level="${i}" data-tick="${j+1}" aria-label="${l[0]}: mark ${j+1} complete" aria-pressed="${c>j}" ${o?'':'disabled'}>${c>j?I.check:''}</button>`).join('')}</div>
           <div class="status">${d?'Mastered'+(i<b.levels.length-1?' · Next level unlocked':' · Branch complete'):o?'Available to develop':'Locked · Complete '+b.levels[i-1][0]}</div>
         </div>`}).join('')}
-    </article>`}).join('');
+    </article>`};
+  $('trees').innerHTML=groups.map(g=>{
+    const shown=branches.filter(b=>b.group===g.key&&(active==='All'||active===b.name));
+    if(!shown.length)return '';
+    const cols=active==='All'?(g.key?2:3):1;
+    return `<section class="group">${active==='All'?`<div class="ghead"><h2>${g.title}</h2><small>${g.note}</small></div>`:''}<div class="trees" style="--cols:${cols}">${shown.map(tree).join('')}</div></section>`}).join('');
   const [p,a,j]=branches;
   const ach=[
     ['The Landscape Interpreter','Photography + Art','Transform an original photograph into a finished mixed-media artwork.','The Lightkeeper + The Colourist',done(p,1)&&done(a,1)],
     ['The Metal Illustrator','Art + Jewelry','Translate original linework or stippled drawings into copper designs.','The Lineweaver + The Texture Weaver',done(a,0)&&done(j,1)],
     ['The Earthsmith','Photography + Jewelry','Create wearable jewelry inspired by an original exploration photograph.','The Storyteller + The Shaper',done(p,2)&&done(j,2)],
-    ['The Wandering Artisan','All three disciplines','Create a unified collection of photography, artwork and jewelry inspired by an exploration.','All three master-level skills',branches.every(b=>done(b,b.levels.length-1))]
+    ['The Wandering Artisan','All three disciplines','Create a unified collection of photography, artwork and jewelry inspired by an exploration.','All three master-level skills',[p,a,j].every(b=>done(b,b.levels.length-1))]
   ];
   $('achievements').innerHTML=ach.map(x=>`<article class="card ${x[4]?'on':''}"><small>${x[4]?'✦ Unlocked':'Locked'} · ${x[1]}</small><h3>${x[0]}</h3><p>${x[2]}</p><small>Requires: ${x[3]}</small></article>`).join('');
 }
