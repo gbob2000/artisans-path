@@ -3,7 +3,7 @@
 A skill-tree tracker with two groups, each tree six levels deep, unlocked by ticking off finished work:
 
 - **Crafts:** Photography, Art and Jewelry, linked by cross-branch unlocks.
-- **Projects:** Graphic Novel, Genevieve (game), Star Tracker and Office, each independent.
+- **Projects:** Graphic Novel, Genevieve (game), Star Tracker (built on an ESP32 board) and Office, each independent.
 
 ## Use it
 

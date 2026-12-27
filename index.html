@@ -179,7 +179,7 @@ const branches=[
  {name:'Jewelry',short:'Jewelry',sub:'The Metalsmith',icon:'gem',color:'var(--jewel)',levels:[['The Copper Apprentice',5,'Complete 5 copper cutting, filing and finishing exercises.'],['The Texture Weaver',10,'Create 10 distinct hammered, punched or stippled designs.'],['The Shaper',5,'Complete 5 wearable pendants or cuffs.'],['The Chaser',5,'Create 5 intentional chased or relief designs.'],['The Metal Artist',5,'Complete 5 pieces using advanced engraving, patina or mixed materials.'],['Master Metalsmith',3,'Develop 3 cohesive jewelry collections.']]},
  {name:'Graphic Novel',short:'Novel',sub:'The Chronicler',icon:'panels',color:'var(--novel)',group:'project',levels:[['The Thumbnailer',10,'Sketch 10 thumbnail page layouts that plan panel flow.'],['The Panel Smith',10,'Pencil and ink 10 finished panels.'],['The Letterer',5,'Letter 5 pages with balloons, captions and sound effects.'],['The Page Turner',5,'Complete 5 finished pages, from thumbnail to lettering.'],['The Scene Keeper',3,'Finish 3 complete scenes or chapters.'],['Master Chronicler',1,'Assemble 1 finished, readable volume.']]},
  {name:'Genevieve',short:'Genevieve',sub:'The Game Maker',icon:'puzzle',color:'var(--game)',group:'project',levels:[['The Dreamer',5,'Write 5 design notes on the story, world, rules or feel of the game.'],['The Character Maker',5,'Design 5 characters, with art and a short description.'],['The World Builder',5,'Build 5 levels, scenes or maps.'],['The Prototyper',3,'Finish 3 playable prototypes or builds.'],['The Playtester',5,'Run 5 playtests and note what to change.'],['Master Game Maker',1,'Release 1 finished version of Genevieve.']]},
- {name:'Star Tracker',short:'Stars',sub:'The Stargazer',icon:'star',color:'var(--stars)',group:'project',levels:[['The Aligner',5,'Polar-align the tracker successfully 5 times.'],['The Steady Hand',10,'Capture 10 sharp tracked exposures of 30 seconds or more.'],['The Deep Sky Seeker',5,'Photograph 5 different deep-sky targets.'],['The Stacker',5,'Stack and process 5 images from multiple exposures.'],['The Mosaic Maker',3,'Complete 3 wide-field panoramas or mosaics.'],['Master Stargazer',3,'Curate 3 cohesive night-sky series.']]},
+ {name:'Star Tracker',id:'StarTrackerBuild',short:'Stars',sub:'The Instrument Maker',icon:'star',color:'var(--stars)',group:'project',levels:[['The Tinkerer',5,'Complete 5 ESP32 bench steps: flash firmware, drive the stepper, add controls, power and Wi-Fi.'],['The Gearwright',5,'Print or build 5 mechanical parts: mount, gearing, hinge, motor bracket and case.'],['The Calibrator',5,'Assemble the tracker and run 5 indoor tests to tune the sidereal tracking rate.'],['First Light',5,'Polar-align and run the finished tracker through 5 field nights.'],['The Steady Hand',10,'Capture 10 sharp tracked exposures of 60 seconds or more.'],['Master Stargazer',5,'Stack and process 5 deep-sky images made with your own tracker.']]},
  {name:'Office',short:'Office',sub:'The Organizer',icon:'folder',color:'var(--office)',group:'project',levels:[['The Clearer',10,'Clear and reset 10 zones: a desk, drawer, shelf or bin.'],['The Sorter',10,'Sort and label 10 storage containers.'],['The File Keeper',5,'Set up 5 filing systems, paper or digital.'],['The Station Builder',3,'Set up 3 ready-to-work stations for photo, art and jewelry.'],['The Weekly Reset',10,'Complete 10 weekly reset sessions.'],['Master Organizer',3,'Keep the workspace in order for 3 months in a row.']]}
 ];
 const groups=[{key:undefined,title:'Crafts',note:'Photography, art and jewelry: linked by cross-branch unlocks.'},{key:'project',title:'Projects',note:'Independent trees, each with its own path.'}];
@@ -187,17 +187,18 @@ const KEY='wandering-grain-path-v1',$=id=>document.getElementById(id);
 const TOTAL_SKILLS=branches.reduce((s,b)=>s+b.levels.length,0);
 let progress={},updatedAt=0,active='All',cloud=null,writing=false,queued=false;
 
-function clean(obj){
+const K=(b,i)=>(b.id||b.name)+i;
+function clean(obj,strict=true){
   if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Invalid progress');
   const out={};
-  for(const b of branches)b.levels.forEach((l,i)=>{const v=obj[b.name+i]??0;if(!Number.isInteger(v)||v<0||v>l[1])throw Error('Invalid tick count');out[b.name+i]=v});
+  for(const b of branches)b.levels.forEach((l,i)=>{let v=obj[K(b,i)]??0;if(!strict&&Number.isInteger(v))v=Math.max(0,Math.min(v,l[1]));if(!Number.isInteger(v)||v<0||v>l[1])throw Error('Invalid tick count');out[K(b,i)]=v});
   return out;
 }
-function consistent(p){for(const b of branches)b.levels.forEach((l,i)=>{if(p[b.name+i]>0&&b.levels.slice(0,i).some((prev,k)=>p[b.name+k]!==prev[1]))throw Error('Inconsistent unlock sequence')})}
-const count=(b,i)=>progress[b.name+i]||0,done=(b,i)=>count(b,i)===b.levels[i][1],open=(b,i)=>b.levels.slice(0,i).every((_,j)=>done(b,j));
+function consistent(p){for(const b of branches)b.levels.forEach((l,i)=>{if(p[K(b,i)]>0&&b.levels.slice(0,i).some((prev,k)=>p[K(b,k)]!==prev[1]))throw Error('Inconsistent unlock sequence')})}
+const count=(b,i)=>progress[K(b,i)]||0,done=(b,i)=>count(b,i)===b.levels[i][1],open=(b,i)=>b.levels.slice(0,i).every((_,j)=>done(b,j));
 const note=t=>{$('notice').textContent=t};
 
-try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(raw.progress){progress=clean(raw.progress);updatedAt=+raw.updatedAt||0}else progress=clean(raw)}catch(e){progress={};note('Saved progress could not be loaded. Import a backup if you have one.')}
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(raw.progress){progress=clean(raw.progress,false);updatedAt=+raw.updatedAt||0}else progress=clean(raw,false)}catch(e){progress={};note('Saved progress could not be loaded. Import a backup if you have one.')}
 
 function save(){
   updatedAt=Date.now();
@@ -273,9 +274,9 @@ document.addEventListener('click',async e=>{
   const next=count(br,i)===n?n-1:n;
   if(next<br.levels[i][1]&&br.levels.slice(i+1).some((_,k)=>count(br,i+k+1)>0)){
     if(!await ask('Clear later levels?','Reducing this skill will clear progress in later levels of this branch.',{ok:'Continue'}))return;
-    for(let k=i+1;k<br.levels.length;k++)progress[br.name+k]=0;
+    for(let k=i+1;k<br.levels.length;k++)progress[K(br,k)]=0;
   }
-  progress[br.name+i]=next;save();render();
+  progress[K(br,i)]=next;save();render();
 });
 
 const backup=()=>JSON.stringify({version:1,progress},null,2);
@@ -333,7 +334,7 @@ if(window.claude?.use){
           if(!body||!(+body.updatedAt>=updatedAt)){if(updatedAt)pushCloud();note('Synced with your Claude account.');return}
         }
         if(!body||snap.metadata.hasPendingWrites||+body.updatedAt<=updatedAt)return;
-        try{progress=clean(body.progress);updatedAt=+body.updatedAt;localStorage.setItem(KEY,JSON.stringify({progress,updatedAt}))}catch(e){}
+        try{progress=clean(body.progress,false);updatedAt=+body.updatedAt;localStorage.setItem(KEY,JSON.stringify({progress,updatedAt}))}catch(e){}
         render();note('Synced with your Claude account.');
       },err=>{clearTimeout(timer);cloud=null;note('Saved on this device only (cloud sync unavailable).')});
     }catch(e){}
